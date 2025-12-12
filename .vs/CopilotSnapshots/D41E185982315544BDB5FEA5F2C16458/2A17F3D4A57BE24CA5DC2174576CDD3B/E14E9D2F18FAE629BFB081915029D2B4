@@ -1,0 +1,458 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Form Báo Cáo Bán Hàng
+    /// T?ng h?p doanh thu t? các Bill
+    /// </summary>
+    public partial class FrBaoCaoBanHang : Form
+    {
+        private const string CONNECTION_STRING = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+        private DataTable dtBaoCao = new DataTable();
+        
+        public FrBaoCaoBanHang()
+        {
+            InitializeComponent();
+        }
+
+        private void FrBaoCaoBanHang_Load(object sender, EventArgs e)
+        {
+            dtpTuNgay.Value = DateTime.Today.AddMonths(-1);
+            dtpDenNgay.Value = DateTime.Today;
+            
+            // Load các lo?i báo cáo
+            cboLoaiBaoCao.Items.Add("T?ng h?p theo ngày");
+            cboLoaiBaoCao.Items.Add("Chi ti?t t?ng Bill");
+            cboLoaiBaoCao.Items.Add("Theo nhân viên");
+            cboLoaiBaoCao.Items.Add("Theo khách hàng");
+            cboLoaiBaoCao.Items.Add("Theo s?n ph?m");
+            cboLoaiBaoCao.SelectedIndex = 0;
+
+            LoadBaoCao();
+        }
+
+        /// <summary>
+        /// Load báo cáo bán hàng
+        /// </summary>
+        private void LoadBaoCao()
+        {
+            string loaiBaoCao = cboLoaiBaoCao.SelectedItem?.ToString() ?? "T?ng h?p theo ngày";
+
+            switch (loaiBaoCao)
+            {
+                case "T?ng h?p theo ngày":
+                    LoadBaoCaoTheoNgay();
+                    break;
+                case "Chi ti?t t?ng Bill":
+                    LoadBaoCaoChiTietBill();
+                    break;
+                case "Theo nhân viên":
+                    LoadBaoCaoTheoNhanVien();
+                    break;
+                case "Theo khách hàng":
+                    LoadBaoCaoTheoKhachHang();
+                    break;
+                case "Theo s?n ph?m":
+                    LoadBaoCaoTheoSanPham();
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Báo cáo t?ng h?p theo ngày
+        /// </summary>
+        private void LoadBaoCaoTheoNgay()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            CAST(B.NGAYLAPBILL AS DATE) AS [Ngày],
+                            COUNT(DISTINCT B.MASOBILL) AS [S? Bill],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) AS [T?ng ti?n (ch?a VAT)],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) * 0.1 AS [VAT 10%],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) * 1.1 AS [T?ng doanh thu],
+                            SUM(CASE WHEN B.MAPTTT = 'TM' THEN ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) * 1.1 ELSE 0 END) AS [Ti?n m?t],
+                            SUM(CASE WHEN B.MAPTTT = 'CK' THEN ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) * 1.1 ELSE 0 END) AS [Chuy?n kho?n]
+                        FROM DMBILL B
+                        WHERE B.NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                        GROUP BY CAST(B.NGAYLAPBILL AS DATE)
+                        ORDER BY CAST(B.NGAYLAPBILL AS DATE) DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtBaoCao.Clear();
+                    da.Fill(dtBaoCao);
+
+                    dgvBaoCao.DataSource = dtBaoCao;
+
+                    // Format các c?t ti?n
+                    FormatTienColumns();
+                    CapNhatTongTien();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi t?i báo cáo: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Báo cáo chi ti?t t?ng Bill
+        /// </summary>
+        private void LoadBaoCaoChiTietBill()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            B.MASOBILL AS [Mã Bill],
+                            B.NGAYLAPBILL AS [Ngày l?p],
+                            B.MAKH AS [Mã KH],
+                            K.TENKH AS [Tên khách hàng],
+                            B.MANV AS [Mã NV],
+                            N.TENNV AS [Nhân viên],
+                            B.LOAIBILL AS [Lo?i],
+                            B.MAPTTT AS [PTTT],
+                            ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) AS [T?ng ti?n],
+                            ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) * 0.1 AS [VAT 10%],
+                            ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) * 1.1 AS [T?ng thanh toán]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        WHERE B.NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                        ORDER BY B.NGAYLAPBILL DESC, B.MASOBILL DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtBaoCao.Clear();
+                    da.Fill(dtBaoCao);
+
+                    dgvBaoCao.DataSource = dtBaoCao;
+                    FormatTienColumns();
+                    CapNhatTongTien();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi t?i báo cáo: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Báo cáo theo nhân viên
+        /// </summary>
+        private void LoadBaoCaoTheoNhanVien()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            B.MANV AS [Mã NV],
+                            N.TENNV AS [Tên nhân viên],
+                            COUNT(DISTINCT B.MASOBILL) AS [S? Bill],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) AS [T?ng ti?n],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) * 0.1 AS [VAT 10%],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) * 1.1 AS [T?ng doanh thu]
+                        FROM DMBILL B
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        WHERE B.NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                        GROUP BY B.MANV, N.TENNV
+                        ORDER BY [T?ng doanh thu] DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtBaoCao.Clear();
+                    da.Fill(dtBaoCao);
+
+                    dgvBaoCao.DataSource = dtBaoCao;
+                    FormatTienColumns();
+                    CapNhatTongTien();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi t?i báo cáo: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Báo cáo theo khách hàng
+        /// </summary>
+        private void LoadBaoCaoTheoKhachHang()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            B.MAKH AS [Mã KH],
+                            K.TENKH AS [Tên khách hàng],
+                            K.DIACHI AS [??a ch?],
+                            K.SDT AS [S? ?i?n tho?i],
+                            COUNT(DISTINCT B.MASOBILL) AS [S? Bill],
+                            SUM(ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0)) * 1.1 AS [T?ng doanh thu]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        WHERE B.NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                        GROUP BY B.MAKH, K.TENKH, K.DIACHI, K.SDT
+                        ORDER BY [T?ng doanh thu] DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtBaoCao.Clear();
+                    da.Fill(dtBaoCao);
+
+                    dgvBaoCao.DataSource = dtBaoCao;
+                    FormatTienColumns();
+                    CapNhatTongTien();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi t?i báo cáo: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Báo cáo theo s?n ph?m
+        /// </summary>
+        private void LoadBaoCaoTheoSanPham()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            S.MASP AS [Mã SP],
+                            S.TENSP AS [Tên s?n ph?m],
+                            S.DVT AS [?VT],
+                            SUM(C.SOLUONG) AS [S? l??ng bán],
+                            S.DONGIABAN AS [??n giá],
+                            SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100)) AS [Doanh thu (ch?a VAT)],
+                            SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100)) * 1.1 AS [Doanh thu (có VAT)]
+                        FROM CHITIETBILL C
+                        INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                        INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                        INNER JOIN DMBILL B ON C.MASOBILL = B.MASOBILL
+                        WHERE B.NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                        GROUP BY S.MASP, S.TENSP, S.DVT, S.DONGIABAN
+                        ORDER BY [Doanh thu (có VAT)] DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtBaoCao.Clear();
+                    da.Fill(dtBaoCao);
+
+                    dgvBaoCao.DataSource = dtBaoCao;
+                    FormatTienColumns();
+                    CapNhatTongTien();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi t?i báo cáo: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Format các c?t ti?n
+        /// </summary>
+        private void FormatTienColumns()
+        {
+            foreach (DataGridViewColumn col in dgvBaoCao.Columns)
+            {
+                if (col.Name.Contains("ti?n") || col.Name.Contains("doanh thu") || 
+                    col.Name.Contains("VAT") || col.Name.Contains("Ti?n") || 
+                    col.Name.Contains("Doanh thu") || col.Name.Contains("giá") ||
+                    col.Name.Contains("kho?n"))
+                {
+                    col.DefaultCellStyle.Format = "N0";
+                }
+            }
+        }
+
+        /// <summary>
+        /// C?p nh?t t?ng ti?n
+        /// </summary>
+        private void CapNhatTongTien()
+        {
+            double tongDoanhThu = 0;
+            int soDong = dtBaoCao.Rows.Count;
+
+            // Tìm c?t t?ng doanh thu (có th? là c?t cu?i cùng ho?c c?t có tên ch?a "t?ng")
+            foreach (DataColumn col in dtBaoCao.Columns)
+            {
+                if (col.ColumnName.ToLower().Contains("t?ng") || 
+                    col.ColumnName.ToLower().Contains("doanh thu"))
+                {
+                    foreach (DataRow row in dtBaoCao.Rows)
+                    {
+                        if (row[col] != DBNull.Value)
+                        {
+                            tongDoanhThu += Convert.ToDouble(row[col]);
+                        }
+                    }
+                    break;
+                }
+            }
+
+            lblTongDoanhThuValue.Text = tongDoanhThu.ToString("N0") + " VN?";
+            lblSoDongValue.Text = soDong.ToString() + " dòng";
+        }
+
+        /// <summary>
+        /// Tìm ki?m
+        /// </summary>
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            LoadBaoCao();
+        }
+
+        /// <summary>
+        /// Làm m?i
+        /// </summary>
+        private void btnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadBaoCao();
+        }
+
+        /// <summary>
+        /// Thay ??i lo?i báo cáo
+        /// </summary>
+        private void cboLoaiBaoCao_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            LoadBaoCao();
+        }
+
+        /// <summary>
+        /// Xu?t Excel
+        /// </summary>
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            if (dtBaoCao.Rows.Count == 0)
+            {
+                MessageBox.Show("Không có dữ liệu để xuất!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string loaiBaoCao = cboLoaiBaoCao.SelectedItem?.ToString() ?? "Báo cáo";
+            string title = "BÁO CÁO BÁN HÀNG - " + loaiBaoCao.ToUpper();
+            string fileName = "BaoCaoBanHang_" + loaiBaoCao.Replace(" ", "");
+            
+            ExcelExportHelper.ExportToExcel(dtBaoCao, fileName, "Báo Cáo", title);
+        }
+
+        /// <summary>
+        /// ?óng form
+        /// </summary>
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

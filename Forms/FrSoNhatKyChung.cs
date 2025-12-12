@@ -1,0 +1,464 @@
+using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+using System.Linq;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Form Sổ Nhật Ký Chung - Hiển thị toàn bộ bút toán theo thời gian
+    /// </summary>
+    public partial class FrSoNhatKyChung : Form
+    {
+        private string connectionString = Properties.Settings.Default.THNNSALEAEONConnectionString;
+
+        public FrSoNhatKyChung()
+        {
+            InitializeComponent();
+        }
+
+        private void FrSoNhatKyChung_Load(object sender, EventArgs e)
+        {
+            dtpTuNgay.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+            dtpDenNgay.Value = DateTime.Now;
+            LoadSoNhatKy();
+        }
+
+        private void LoadSoNhatKy()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Query lấy tất cả bút toán kèm thông tin bill và phương thức thanh toán
+                    string query = @"
+                        SELECT 
+                            B.MABT AS MaBT,
+                            C.NGAYCT AS NgayChungTu,
+                            C.SOCT AS SoChungTu,
+                            C.MALOAICT AS LoaiChungTu,
+                            B.NOIDUNG AS NoiDung,
+                            COALESCE(B.TKNO01, '') AS TKNo1,
+                            COALESCE(B.TKNO02, '') AS TKNo2,
+                            COALESCE(B.TKNO03, '') AS TKNo3,
+                            COALESCE(B.TKCO01, '') AS TKCo1,
+                            COALESCE(B.TKCO02, '') AS TKCo2,
+                            COALESCE(B.TKCO03, '') AS TKCo3,
+                            B.SOTIEN AS SoTien,
+                            B.SOLUONG AS SoLuong,
+                            DM.MASOBILL AS MaBill,
+                            DM.MAPTTT AS MaPTTT,
+                            P.TENPTTT AS TenPTTT,
+                            C.MACT AS MaCT
+                        FROM BUTTOAN B
+                        INNER JOIN CHUNGTU C ON B.MACT = C.MACT
+                        LEFT JOIN DMBILL DM ON C.SOCT = DM.MASOBILL
+                        LEFT JOIN PTTHANHTOAN P ON DM.MAPTTT = P.MAPTTT
+                        WHERE C.NGAYCT BETWEEN @TuNgay AND @DenNgay
+                        ORDER BY C.NGAYCT, C.MACT, B.MABT";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dtRaw = new DataTable();
+                    adapter.Fill(dtRaw);
+
+                    // Tạo DataTable mới với cấu trúc theo chuẩn Sổ Nhật ký chung
+                    DataTable dt = new DataTable();
+                    dt.Columns.Add("STT", typeof(int));
+                    dt.Columns.Add("NgayGhiSo", typeof(DateTime));
+                    dt.Columns.Add("SoHieuCT", typeof(string));
+                    dt.Columns.Add("NgayThangCT", typeof(DateTime));
+                    dt.Columns.Add("DienGiai", typeof(string));
+                    dt.Columns.Add("DaGhiSoCai", typeof(string));
+                    dt.Columns.Add("STTDong", typeof(int));
+                    dt.Columns.Add("SoHieuTKDung", typeof(string));
+                    dt.Columns.Add("SoPhatSinhNo", typeof(decimal));
+                    dt.Columns.Add("SoPhatSinhCo", typeof(decimal));
+                    dt.Columns.Add("MaCT", typeof(string));
+                    dt.Columns.Add("LoaiCT", typeof(string));
+
+                    // Dictionary để nhóm các bút toán theo nghiệp vụ
+                    var groupedEntries = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<DataRow>>();
+                    
+                    foreach (DataRow row in dtRaw.Rows)
+                    {
+                        string maCT = row["MaCT"].ToString();
+                        if (!groupedEntries.ContainsKey(maCT))
+                        {
+                            groupedEntries[maCT] = new System.Collections.Generic.List<DataRow>();
+                        }
+                        groupedEntries[maCT].Add(row);
+                    }
+
+                    int sttDong = 1;
+                    int sttNghiepVu = 1;
+
+                    // Xử lý từng nhóm nghiệp vụ
+                    foreach (var group in groupedEntries.OrderBy(g => 
+                    {
+                        if (g.Value.Count > 0)
+                        {
+                            return Convert.ToDateTime(g.Value[0]["NgayChungTu"]);
+                        }
+                        return DateTime.MinValue;
+                    }))
+                    {
+                        var entries = group.Value;
+                        if (entries.Count == 0) continue;
+
+                        DataRow firstRow = entries[0];
+                        DateTime ngayCT = Convert.ToDateTime(firstRow["NgayChungTu"]);
+                        string soCT = firstRow["SoChungTu"].ToString();
+                        string loaiCT = firstRow["LoaiChungTu"].ToString();
+                        string maBill = firstRow["MaBill"]?.ToString() ?? "";
+                        string tenPTTT = firstRow["TenPTTT"]?.ToString() ?? "";
+
+                        // Xử lý theo loại chứng từ
+                        if (loaiCT == "BH") // Bán hàng
+                        {
+                            // 1. Gộp doanh thu: Nợ 131 / Có 5111, 33311
+                            var revenueEntries = entries.Where(e => 
+                                (e["TKCo1"].ToString() == "5111" || e["TKCo1"].ToString().StartsWith("5111")) ||
+                                (e["TKCo1"].ToString() == "33311" || e["TKCo1"].ToString().StartsWith("33311"))
+                            ).ToList();
+
+                            if (revenueEntries.Count > 0)
+                            {
+                                decimal tongDoanhThu = revenueEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+                                string tkNo = revenueEntries[0]["TKNo1"].ToString();
+                                string tkCo = "5111, 33311"; // Gộp 2 tài khoản có
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Ghi nhận doanh thu bán hàng theo Bill số {maBill}";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["SoHieuTKDung"] = tkCo;
+                                newRow["SoPhatSinhNo"] = tongDoanhThu;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+
+                            // 2. Thanh toán: Nợ 1111 hoặc 1121 / Có 131
+                            var paymentEntries = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "1111" || e["TKNo1"].ToString().StartsWith("1111") ||
+                                 e["TKNo1"].ToString() == "1121" || e["TKNo1"].ToString().StartsWith("1121")) &&
+                                (e["TKCo1"].ToString() == "131" || e["TKCo1"].ToString().StartsWith("131"))
+                            ).ToList();
+
+                            if (paymentEntries.Count > 0)
+                            {
+                                decimal tongThanhToan = paymentEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+                                string tkNo = paymentEntries[0]["TKNo1"].ToString();
+                                string dienGiai = "";
+                                
+                                if (tkNo == "1121" || tkNo.StartsWith("1121"))
+                                {
+                                    dienGiai = $"Thu tiền khách hàng thanh toán bill {maBill} qua ngân hàng";
+                                }
+                                else
+                                {
+                                    dienGiai = $"Thu tiền bán hàng của khách theo Bill {maBill}";
+                                }
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = dienGiai;
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["SoHieuTKDung"] = "131";
+                                newRow["SoPhatSinhNo"] = tongThanhToan;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+
+                            // 3. Giá vốn: Nợ 632 / Có 156
+                            var costEntries = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "632" || e["TKNo1"].ToString().StartsWith("632")) &&
+                                (e["TKCo1"].ToString() == "156" || e["TKCo1"].ToString().StartsWith("156"))
+                            ).ToList();
+
+                            if (costEntries.Count > 0)
+                            {
+                                decimal tongGiaVon = costEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Xuất kho hàng bán theo Bill số {maBill}, ghi nhận giá vốn";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["SoHieuTKDung"] = "156";
+                                newRow["SoPhatSinhNo"] = tongGiaVon;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+                        }
+                        else if (loaiCT == "TH") // Trả hàng
+                        {
+                            // 1. Giảm doanh thu: Nợ 5212 / Có 5111, Nợ 33311 / Có 131
+                            var returnRevenueEntries = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "5212" || e["TKNo1"].ToString().StartsWith("5212")) ||
+                                (e["TKNo1"].ToString() == "33311" || e["TKNo1"].ToString().StartsWith("33311"))
+                            ).ToList();
+
+                            if (returnRevenueEntries.Count > 0)
+                            {
+                                decimal tongGiamDoanhThu = returnRevenueEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Phiếu trả hàng – giảm doanh thu theo Bill {maBill}";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["SoHieuTKDung"] = "5111, 33311";
+                                newRow["SoPhatSinhNo"] = tongGiamDoanhThu;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+
+                            // 2. Nhập kho: Nợ 156 / Có 632
+                            var returnInventoryEntries = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "156" || e["TKNo1"].ToString().StartsWith("156")) &&
+                                (e["TKCo1"].ToString() == "632" || e["TKCo1"].ToString().StartsWith("632"))
+                            ).ToList();
+
+                            if (returnInventoryEntries.Count > 0)
+                            {
+                                decimal tongNhapKho = returnInventoryEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Phiếu nhập kho – đưa hàng về kho theo Bill {maBill}";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["SoHieuTKDung"] = "632";
+                                newRow["SoPhatSinhNo"] = tongNhapKho;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+
+                            // 3. Hoàn tiền: Nợ 131 / Có 1111
+                            var refundEntries = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "131" || e["TKNo1"].ToString().StartsWith("131")) &&
+                                (e["TKCo1"].ToString() == "1111" || e["TKCo1"].ToString().StartsWith("1111"))
+                            ).ToList();
+
+                            if (refundEntries.Count > 0)
+                            {
+                                decimal tongHoanTien = refundEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Phiếu chi – hoàn tiền cho khách theo Bill {maBill}";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["SoHieuTKDung"] = "1111";
+                                newRow["SoPhatSinhNo"] = tongHoanTien;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+                        }
+                        else
+                        {
+                            // Các loại chứng từ khác: hiển thị như cũ nhưng gộp theo MACT
+                            decimal tongTien = entries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+                            string tkNo = string.Join(", ", entries.Select(e => e["TKNo1"].ToString()).Where(t => !string.IsNullOrEmpty(t)).Distinct());
+                            string tkCo = string.Join(", ", entries.Select(e => e["TKCo1"].ToString()).Where(t => !string.IsNullOrEmpty(t)).Distinct());
+
+                            DataRow newRow = dt.NewRow();
+                            newRow["STT"] = sttNghiepVu;
+                            newRow["NgayGhiSo"] = ngayCT;
+                            newRow["SoHieuCT"] = soCT;
+                            newRow["NgayThangCT"] = ngayCT;
+                            newRow["DienGiai"] = firstRow["NoiDung"].ToString();
+                            newRow["DaGhiSoCai"] = "";
+                            newRow["STTDong"] = sttDong++;
+                            newRow["SoHieuTKDung"] = tkCo;
+                            newRow["SoPhatSinhNo"] = tongTien;
+                            newRow["SoPhatSinhCo"] = 0;
+                            newRow["MaCT"] = firstRow["MaCT"];
+                            newRow["LoaiCT"] = loaiCT;
+                            dt.Rows.Add(newRow);
+                        }
+
+                        sttNghiepVu++;
+                    }
+
+                    dgvSoNhatKy.DataSource = dt;
+
+                    // Format columns theo chuẩn Sổ Nhật ký chung
+                    if (dgvSoNhatKy.Columns.Contains("STT"))
+                    {
+                        dgvSoNhatKy.Columns["STT"].HeaderText = "STT";
+                        dgvSoNhatKy.Columns["STT"].Width = 50;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("NgayGhiSo"))
+                    {
+                        dgvSoNhatKy.Columns["NgayGhiSo"].HeaderText = "Ngày, tháng ghi sổ";
+                        dgvSoNhatKy.Columns["NgayGhiSo"].DefaultCellStyle.Format = "dd/MM/yyyy";
+                        dgvSoNhatKy.Columns["NgayGhiSo"].Width = 100;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("SoHieuCT"))
+                    {
+                        dgvSoNhatKy.Columns["SoHieuCT"].HeaderText = "Số hiệu";
+                        dgvSoNhatKy.Columns["SoHieuCT"].Width = 100;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("NgayThangCT"))
+                    {
+                        dgvSoNhatKy.Columns["NgayThangCT"].HeaderText = "Ngày, tháng";
+                        dgvSoNhatKy.Columns["NgayThangCT"].DefaultCellStyle.Format = "dd/MM/yyyy";
+                        dgvSoNhatKy.Columns["NgayThangCT"].Width = 100;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("DienGiai"))
+                    {
+                        dgvSoNhatKy.Columns["DienGiai"].HeaderText = "Diễn giải";
+                        dgvSoNhatKy.Columns["DienGiai"].Width = 300;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("SoHieuTKDung"))
+                    {
+                        dgvSoNhatKy.Columns["SoHieuTKDung"].HeaderText = "Số hiệu TK đối ứng";
+                        dgvSoNhatKy.Columns["SoHieuTKDung"].Width = 120;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("SoPhatSinhNo"))
+                    {
+                        dgvSoNhatKy.Columns["SoPhatSinhNo"].HeaderText = "Số phát sinh Nợ";
+                        dgvSoNhatKy.Columns["SoPhatSinhNo"].DefaultCellStyle.Format = "N0";
+                        dgvSoNhatKy.Columns["SoPhatSinhNo"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                        dgvSoNhatKy.Columns["SoPhatSinhNo"].Width = 120;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("SoPhatSinhCo"))
+                    {
+                        dgvSoNhatKy.Columns["SoPhatSinhCo"].HeaderText = "Số phát sinh Có";
+                        dgvSoNhatKy.Columns["SoPhatSinhCo"].DefaultCellStyle.Format = "N0";
+                        dgvSoNhatKy.Columns["SoPhatSinhCo"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                        dgvSoNhatKy.Columns["SoPhatSinhCo"].Width = 120;
+                    }
+
+                    // Hide columns không cần hiển thị
+                    if (dgvSoNhatKy.Columns.Contains("DaGhiSoCai")) dgvSoNhatKy.Columns["DaGhiSoCai"].Visible = false;
+                    if (dgvSoNhatKy.Columns.Contains("STTDong")) dgvSoNhatKy.Columns["STTDong"].Visible = false;
+                    if (dgvSoNhatKy.Columns.Contains("MaCT")) dgvSoNhatKy.Columns["MaCT"].Visible = false;
+                    if (dgvSoNhatKy.Columns.Contains("LoaiCT")) dgvSoNhatKy.Columns["LoaiCT"].Visible = false;
+
+                    // Calculate totals
+                    decimal tongNo = 0;
+                    decimal tongCo = 0;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        tongNo += Convert.ToDecimal(row["SoPhatSinhNo"]);
+                        tongCo += Convert.ToDecimal(row["SoPhatSinhCo"]);
+                    }
+                    txtTongTien.Text = (tongNo + tongCo).ToString("N0");
+                    lblSoGhiSo.Text = $"Tổng số: {dt.Rows.Count} nghiệp vụ";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tải sổ nhật ký: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnXem_Click(object sender, EventArgs e)
+        {
+            LoadSoNhatKy();
+        }
+
+        private void btnIn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (dgvSoNhatKy.Rows.Count == 0)
+                {
+                    MessageBox.Show("Không có dữ liệu để in!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Tạo danh sách chi tiết
+                var chiTietList = new System.Collections.Generic.List<SoNhatKyChiTiet>();
+                
+                foreach (DataGridViewRow row in dgvSoNhatKy.Rows)
+                {
+                    if (row.IsNewRow) continue;
+
+                    decimal soTienNo = Convert.ToDecimal(row.Cells["SoPhatSinhNo"].Value ?? 0);
+                    decimal soTienCo = Convert.ToDecimal(row.Cells["SoPhatSinhCo"].Value ?? 0);
+
+                    chiTietList.Add(new SoNhatKyChiTiet
+                    {
+                        NgayChungTu = Convert.ToDateTime(row.Cells["NgayGhiSo"].Value),
+                        SoChungTu = row.Cells["SoHieuCT"].Value?.ToString() ?? "",
+                        LoaiChungTu = row.Cells["LoaiCT"].Value?.ToString() ?? "",
+                        NoiDung = row.Cells["DienGiai"].Value?.ToString() ?? "",
+                        TKNo = "", // Không hiển thị trong in
+                        TKCo = row.Cells["SoHieuTKDung"].Value?.ToString() ?? "",
+                        SoTien = soTienNo + soTienCo, // Tổng để tính tổng cộng
+                        SoTienNo = soTienNo,
+                        SoTienCo = soTienCo
+                    });
+                }
+
+                // Parse tổng tiền
+                decimal tongTien = 0;
+                decimal.TryParse(txtTongTien.Text.Replace(",", ""), out tongTien);
+
+                // Tạo dữ liệu in
+                PhieuData data = new PhieuData
+                {
+                    TuNgay = dtpTuNgay.Value,
+                    DenNgay = dtpDenNgay.Value,
+                    SoButToan = chiTietList.Count,
+                    SoTien = tongTien,
+                    ChiTietSoNhatKy = chiTietList.ToArray()
+                };
+
+                PhieuInHelper printHelper = new PhieuInHelper("SNK", data);
+                printHelper.Print();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi in sổ: " + ex.Message + "\n\nChi tiết: " + ex.ToString(), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

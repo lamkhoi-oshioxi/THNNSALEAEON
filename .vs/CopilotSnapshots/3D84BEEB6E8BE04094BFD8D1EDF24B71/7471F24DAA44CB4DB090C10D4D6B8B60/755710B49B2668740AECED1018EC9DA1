@@ -1,0 +1,219 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Reporting.WinForms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrInBill : Form
+    {
+        private string maSoBill;
+
+        public FrInBill(string maBill)
+        {
+            InitializeComponent();
+            this.maSoBill = maBill;
+        }
+
+        private void FrInBill_Load(object sender, EventArgs e)
+        {
+            try
+            {
+                // Ki?m tra ReportViewer
+                if (reportViewer1 == null)
+                {
+                    MessageBox.Show("L?i: ReportViewer ch?a ???c kh?i t?o!", "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // Ki?m tra mã bill
+                if (string.IsNullOrEmpty(maSoBill))
+                {
+                    MessageBox.Show("Mã bill không h?p l?!", "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    this.Close();
+                    return;
+                }
+
+                // Xóa các DataSource c?
+                reportViewer1.LocalReport.DataSources.Clear();
+
+                // Tìm file RDLC ? nhi?u v? trí có th?
+                string reportPath = FindReportFile("ReportBill.rdlc");
+                
+                // Ki?m tra file t?n t?i
+                if (string.IsNullOrEmpty(reportPath) || !File.Exists(reportPath))
+                {
+                    MessageBox.Show("Không tìm th?y file ReportBill.rdlc!\n\n" + 
+                        "?ã tìm ki?m t?i:\n" +
+                        "1. " + Path.Combine(Application.StartupPath, "ReportBill.rdlc") + "\n" +
+                        "2. " + Path.Combine(Directory.GetCurrentDirectory(), "ReportBill.rdlc") + "\n" +
+                        "3. " + Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ReportBill.rdlc") + "\n\n" +
+                        "Vui lòng copy file ReportBill.rdlc vào th? m?c bin\\Debug!", 
+                        "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    this.Close();
+                    return;
+                }
+
+                // C?u hình Report RDLC
+                reportViewer1.LocalReport.ReportPath = reportPath;
+
+                // Chu?i k?t n?i CSDL
+                string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // L?y thông tin t?ng h?p bill
+                    string queryBill = @"
+                        SELECT 
+                            B.MASOBILL,
+                            B.NGAYLAPBILL,
+                            B.LOAIBILL,
+                            B.MAPTTT,
+                            CASE 
+                                WHEN B.MAPTTT = 'TM' THEN N'Ti?n m?t'
+                                WHEN B.MAPTTT = 'CK' THEN N'Chuy?n kho?n'
+                                ELSE N'Khác'
+                            END AS TENPTTT,
+                            K.MAKH,
+                            K.TENKH,
+                            K.DIACHIKH,
+                            K.SDTKH,
+                            N.MANV,
+                            N.TENNV
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        WHERE B.MASOBILL = @MASOBILL";
+
+                    SqlDataAdapter adapterBill = new SqlDataAdapter(queryBill, conn);
+                    adapterBill.SelectCommand.Parameters.AddWithValue("@MASOBILL", maSoBill);
+                    DataTable dtBill = new DataTable();
+                    adapterBill.Fill(dtBill);
+
+                    // L?y chi ti?t bill
+                    string queryChiTiet = @"
+                        SELECT 
+                            CT.MASOBILL,
+                            CT.MASP,
+                            S.TENSP,
+                            CT.SOLUONG,
+                            S.DONGIABAN,
+                            G.MAGG,
+                            G.TENGG,
+                            G.PHANTRAMGIAM,
+                            (CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100)) AS THANHTIEN
+                        FROM CHITIETBILL CT
+                        INNER JOIN SANPHAM S ON CT.MASP = S.MASP
+                        INNER JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                        WHERE CT.MASOBILL = @MASOBILL";
+
+                    SqlDataAdapter adapterChiTiet = new SqlDataAdapter(queryChiTiet, conn);
+                    adapterChiTiet.SelectCommand.Parameters.AddWithValue("@MASOBILL", maSoBill);
+                    DataTable dtChiTiet = new DataTable();
+                    adapterChiTiet.Fill(dtChiTiet);
+
+                    // Ki?m tra d? li?u
+                    if (dtBill.Rows.Count == 0)
+                    {
+                        MessageBox.Show("Không tìm th?y thông tin bill v?i mã: " + maSoBill, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.Close();
+                        return;
+                    }
+
+                    if (dtChiTiet.Rows.Count == 0)
+                    {
+                        MessageBox.Show("Không có s?n ph?m trong bill!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.Close();
+                        return;
+                    }
+
+                    // Tính t?ng ti?n
+                    double tongTien = 0;
+                    foreach (DataRow row in dtChiTiet.Rows)
+                    {
+                        tongTien += Convert.ToDouble(row["THANHTIEN"]);
+                    }
+                    double tienVAT = tongTien * 0.10;
+                    double tongThanhToan = tongTien + tienVAT;
+
+                    // Thêm các c?t t?ng ti?n vào dtBill
+                    if (!dtBill.Columns.Contains("TONGTIEN"))
+                    {
+                        dtBill.Columns.Add("TONGTIEN", typeof(double));
+                        dtBill.Columns.Add("TIENVAT", typeof(double));
+                        dtBill.Columns.Add("TONGTHANHTOAN", typeof(double));
+                    }
+                    
+                    dtBill.Rows[0]["TONGTIEN"] = tongTien;
+                    dtBill.Rows[0]["TIENVAT"] = tienVAT;
+                    dtBill.Rows[0]["TONGTHANHTOAN"] = tongThanhToan;
+
+                    // C?u hình Report DataSource
+                    ReportDataSource reportDataSourceBill = new ReportDataSource("DataSetBill", dtBill);
+                    ReportDataSource reportDataSourceChiTiet = new ReportDataSource("DataSetChiTietBill", dtChiTiet);
+                    
+                    reportViewer1.LocalReport.DataSources.Add(reportDataSourceBill);
+                    reportViewer1.LocalReport.DataSources.Add(reportDataSourceChiTiet);
+
+                    // Làm m?i báo cáo
+                    reportViewer1.RefreshReport();
+                    
+                    MessageBox.Show("?ã t?i báo cáo thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (SqlException sqlEx)
+            {
+                MessageBox.Show("L?i k?t n?i database: " + sqlEx.Message + "\n\nChi ti?t: " + sqlEx.StackTrace, "L?i SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i khi t?i bill: " + ex.Message + "\n\nChi ti?t: " + ex.StackTrace, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Tìm file report t?i nhi?u v? trí khác nhau
+        /// </summary>
+        private string FindReportFile(string fileName)
+        {
+            // Danh sách các ???ng d?n có th? có file report
+            string[] possiblePaths = new string[]
+            {
+                Path.Combine(Application.StartupPath, fileName),
+                Path.Combine(Directory.GetCurrentDirectory(), fileName),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, fileName),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", fileName)
+            };
+
+            // Tìm file ? các v? trí
+            foreach (string path in possiblePaths)
+            {
+                try
+                {
+                    string fullPath = Path.GetFullPath(path);
+                    if (File.Exists(fullPath))
+                    {
+                        return fullPath;
+                    }
+                }
+                catch
+                {
+                    // B? qua l?i và ti?p t?c tìm ki?m
+                    continue;
+                }
+            }
+
+            return null;
+        }
+    }
+}

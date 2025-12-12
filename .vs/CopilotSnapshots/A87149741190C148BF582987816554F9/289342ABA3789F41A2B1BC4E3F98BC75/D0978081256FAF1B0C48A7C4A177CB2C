@@ -1,0 +1,134 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Helper class để cấu hình font và text tiếng Việt cho các form
+    /// </summary>
+    public static class VietnameseFormHelper
+    {
+        /// <summary>
+        /// Font chuẩn cho tiếng Việt
+        /// </summary>
+        public static Font DefaultFont = new Font("Segoe UI", 9F, FontStyle.Regular);
+        public static Font BoldFont = new Font("Segoe UI", 9F, FontStyle.Bold);
+        public static Font TitleFont = new Font("Segoe UI", 10F, FontStyle.Bold);
+
+        /// <summary>
+        /// Áp dụng font tiếng Việt cho toàn bộ form và controls
+        /// </summary>
+        public static void ApplyVietnameseFont(Form form)
+        {
+            form.Font = DefaultFont;
+            ApplyFontToControls(form.Controls);
+        }
+
+        /// <summary>
+        /// Đệ quy áp dụng font cho tất cả controls
+        /// </summary>
+        private static void ApplyFontToControls(Control.ControlCollection controls)
+        {
+            foreach (Control control in controls)
+            {
+                // Áp dụng font phù hợp theo loại control
+                if (control is Label label && label.Font.Bold)
+                {
+                    control.Font = BoldFont;
+                }
+                else if (control is GroupBox || control is Button || control is TextBox || control is ComboBox)
+                {
+                    control.Font = DefaultFont;
+                }
+                else
+                {
+                    control.Font = DefaultFont;
+                }
+
+                // Đệ quy cho controls con
+                if (control.HasChildren)
+                {
+                    ApplyFontToControls(control.Controls);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Set text tiếng Việt cho form FrTonKhoSanPham
+        /// </summary>
+        public static void SetupFrTonKhoSanPham(Form form)
+        {
+            form.Text = "Tồn kho sản phẩm";
+            
+            // Tìm và set text cho các controls
+            SetControlText(form, "groupBox1", "Tìm kiếm và lọc");
+            SetControlText(form, "label1", "Kho:");
+            SetControlText(form, "label2", "Tìm kiếm sản phẩm:");
+            SetControlText(form, "btnTimKiem", "Tìm kiếm");
+            
+            SetControlText(form, "groupBox2", "Danh sách tồn kho");
+            SetControlText(form, "lblThongKe", "Tổng số mặt hàng: 0 | Tổng số lượng tồn: 0");
+            
+            SetControlText(form, "btnLamMoi", "Làm mới");
+            SetControlText(form, "btnXuatExcel", "Xuất Excel");
+            SetControlText(form, "btnDong", "Đóng");
+        }
+
+        /// <summary>
+        /// Set text tiếng Việt cho form FrDanhSachPhieuTraChoNhapKho
+        /// </summary>
+        public static void SetupFrDanhSachPhieuTraChoNhapKho(Form form)
+        {
+            form.Text = "Danh sách phiếu trả hàng chờ nhập kho";
+            
+            SetControlText(form, "groupBox1", "Tìm kiếm");
+            SetControlText(form, "label1", "Tìm kiếm:");
+            SetControlText(form, "btnTimKiem", "Tìm kiếm");
+            
+            SetControlText(form, "groupBox2", "Danh sách phiếu trả hàng chờ nhập kho");
+            SetControlText(form, "lblTongSoPhieu", "Tổng số phiếu:");
+            
+            SetControlText(form, "btnXemChiTiet", "Xem chi tiết");
+            SetControlText(form, "btnLamMoi", "Làm mới");
+            SetControlText(form, "btnDong", "Đóng");
+        }
+
+        /// <summary>
+        /// Set text tiếng Việt cho form FrChiTietPhieuTraNhapKho
+        /// </summary>
+        public static void SetupFrChiTietPhieuTraNhapKho(Form form)
+        {
+            form.Text = "Chi tiết phiếu trả và nhập kho";
+            
+            SetControlText(form, "groupBox1", "Thông tin phiếu");
+            SetControlText(form, "label1", "Mã bill:");
+            SetControlText(form, "label2", "Ngày lập:");
+            SetControlText(form, "label3", "Khách hàng:");
+            SetControlText(form, "label4", "Nhân viên:");
+            SetControlText(form, "label5", "Loại bill:");
+            
+            SetControlText(form, "groupBox2", "Chi tiết sản phẩm");
+            SetControlText(form, "lblTongTien", "Tổng tiền: 0 VNĐ");
+            
+            SetControlText(form, "groupBox3", "Nhập kho");
+            SetControlText(form, "label6", "Chọn kho:");
+            
+            SetControlText(form, "btnNhapKho", "Nhập kho");
+            SetControlText(form, "btnXemTonKho", "Xem tồn kho");
+            SetControlText(form, "btnDong", "Đóng");
+        }
+
+        /// <summary>
+        /// Tìm control theo tên và set text
+        /// </summary>
+        private static void SetControlText(Control parent, string controlName, string text)
+        {
+            Control[] controls = parent.Controls.Find(controlName, true);
+            if (controls.Length > 0)
+            {
+                controls[0].Text = text;
+            }
+        }
+    }
+}

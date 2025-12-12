@@ -1,0 +1,155 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Helper class ?? c?u hình font và text ti?ng Vi?t không d?u cho các form
+    /// </summary>
+    public static class VietnameseFormHelper
+    {
+        /// <summary>
+        /// Font chu?n
+        /// </summary>
+        public static Font DefaultFont = new Font("Segoe UI", 9F, FontStyle.Regular);
+        public static Font BoldFont = new Font("Segoe UI", 9F, FontStyle.Bold);
+        public static Font TitleFont = new Font("Segoe UI", 10F, FontStyle.Bold);
+
+        /// <summary>
+        /// Áp d?ng font cho toàn b? form và controls
+        /// </summary>
+        public static void ApplyVietnameseFont(Form form)
+        {
+            form.Font = DefaultFont;
+            ApplyFontToControls(form.Controls);
+        }
+
+        /// <summary>
+        /// ?? quy áp d?ng font cho t?t c? controls
+        /// </summary>
+        private static void ApplyFontToControls(Control.ControlCollection controls)
+        {
+            foreach (Control control in controls)
+            {
+                if (control is Label label && label.Font.Bold)
+                {
+                    control.Font = BoldFont;
+                }
+                else
+                {
+                    control.Font = DefaultFont;
+                }
+
+                if (control.HasChildren)
+                {
+                    ApplyFontToControls(control.Controls);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Set text ti?ng Vi?t KHÔNG D?U cho form FrTonKhoSanPham
+        /// </summary>
+        public static void SetupFrTonKhoSanPham(Form form)
+        {
+            form.Text = "Ton kho san pham";
+            
+            SetControlText(form, "groupBox1", "Tim kiem va loc");
+            SetControlText(form, "label1", "Kho:");
+            SetControlText(form, "label2", "Tim kiem san pham:");
+            SetControlText(form, "btnTimKiem", "Tim kiem");
+            
+            SetControlText(form, "groupBox2", "Danh sach ton kho");
+            SetControlText(form, "lblThongKe", "Tong so mat hang: 0 | Tong so luong ton: 0");
+            
+            SetControlText(form, "btnLamMoi", "Lam moi");
+            SetControlText(form, "btnXuatExcel", "Xuat Excel");
+            SetControlText(form, "btnDong", "Dong");
+        }
+
+        /// <summary>
+        /// Set text ti?ng Vi?t KHÔNG D?U cho form FrDanhSachPhieuTraChoNhapKho
+        /// </summary>
+        public static void SetupFrDanhSachPhieuTraChoNhapKho(Form form)
+        {
+            form.Text = "Danh sach phieu tra hang cho nhap kho";
+            
+            SetControlText(form, "groupBox1", "Tim kiem");
+            SetControlText(form, "label1", "Tim kiem:");
+            SetControlText(form, "btnTimKiem", "Tim kiem");
+            
+            SetControlText(form, "groupBox2", "Danh sach phieu tra hang cho nhap kho");
+            SetControlText(form, "lblTongSoPhieu", "Tong so phieu:");
+            
+            SetControlText(form, "btnXemChiTiet", "Xem chi tiet");
+            SetControlText(form, "btnLamMoi", "Lam moi");
+            SetControlText(form, "btnDong", "Dong");
+        }
+
+        /// <summary>
+        /// Set text ti?ng Vi?t KHÔNG D?U cho form FrChiTietPhieuTraNhapKho
+        /// </summary>
+        public static void SetupFrChiTietPhieuTraNhapKho(Form form)
+        {
+            form.Text = "Chi tiet phieu tra va nhap kho";
+            
+            SetControlText(form, "groupBox1", "Thong tin phieu");
+            SetControlText(form, "label1", "Ma bill:");
+            SetControlText(form, "label2", "Ngay lap:");
+            SetControlText(form, "label3", "Khach hang:");
+            SetControlText(form, "label4", "Nhan vien:");
+            SetControlText(form, "label5", "Loai bill:");
+            
+            SetControlText(form, "groupBox2", "Chi tiet san pham");
+            SetControlText(form, "lblTongTien", "Tong tien: 0 VND");
+            
+            SetControlText(form, "groupBox3", "Nhap kho");
+            SetControlText(form, "label6", "Chon kho:");
+            
+            SetControlText(form, "btnNhapKho", "Nhap kho");
+            SetControlText(form, "btnXemTonKho", "Xem ton kho");
+            SetControlText(form, "btnDong", "Dong");
+        }
+
+        /// <summary>
+        /// Set text ti?ng Vi?t KHÔNG D?U cho form FrDanhSachPhieuThu
+        /// </summary>
+        public static void SetupFrDanhSachPhieuThu(Form form)
+        {
+            form.Text = "Danh sach phieu thu";
+            
+            SetControlText(form, "lblTitle", "DANH SACH PHIEU THU");
+            
+            SetControlText(form, "groupBoxTimKiem", "Tim kiem");
+            SetControlText(form, "label1", "Tu ngay:");
+            SetControlText(form, "label2", "Den ngay:");
+            SetControlText(form, "btnTimKiem", "Tim kiem");
+            
+            SetControlText(form, "groupBoxThongKe", "Thong ke");
+            SetControlText(form, "label4", "Tong so phieu thu:");
+            SetControlText(form, "label5", "Tong tien mat:");
+            SetControlText(form, "label6", "Tong chuyen khoan:");
+            SetControlText(form, "label7", "Tong tien:");
+            
+            SetControlText(form, "groupBoxChucNang", "Chuc nang");
+            SetControlText(form, "btnRefresh", "Lam moi");
+            SetControlText(form, "btnXuatSoQuyTienMat", "Xuat so quy TM");
+            SetControlText(form, "btnXuatSoQuyChuyenKhoan", "Xuat so quy CK");
+            SetControlText(form, "btnXuatExcel", "Xuat Excel");
+            SetControlText(form, "btnDong", "Dong");
+        }
+
+        /// <summary>
+        /// Tìm control theo tên và set text
+        /// </summary>
+        private static void SetControlText(Control parent, string controlName, string text)
+        {
+            Control[] controls = parent.Controls.Find(controlName, true);
+            if (controls.Length > 0)
+            {
+                controls[0].Text = text;
+            }
+        }
+    }
+}

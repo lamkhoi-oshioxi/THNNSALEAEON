@@ -1,0 +1,101 @@
+﻿-- ========================================
+-- SCRIPT TAO DU LIEU LOAI CHUNG TU DAY DU
+-- Theo bang du lieu cua ban
+-- ========================================
+
+USE [THNNSALEAEON]
+GO
+
+-- ========================================
+-- XOA DU LIEU CU (Neu co)
+-- ========================================
+PRINT '========================================='
+PRINT 'XOA DU LIEU LOAI CHUNG TU CU'
+PRINT '========================================='
+
+DELETE FROM LOAICT WHERE MALOAICT IN ('CT001', 'CT002', 'CT003', 'CT004', 'CT005', 'CT006', 'BILL', 'PT')
+PRINT 'Da xoa du lieu cu'
+GO
+
+-- ========================================
+-- TAO DU LIEU LOAI CHUNG TU
+-- ========================================
+PRINT ''
+PRINT '========================================='
+PRINT 'TAO DU LIEU LOAI CHUNG TU'
+PRINT '========================================='
+
+-- CT001 - Hoa don ban hang
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('CT001', N'Hoa don ban hang', N'Chung tu ghi nhan doanh thu ban hang')
+PRINT 'Da them CT001 - Hoa don ban hang'
+
+-- CT002 - Phieu thu
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('CT002', N'Phieu thu', N'Chung tu ghi nhan tien thu tu khach hang')
+PRINT 'Da them CT002 - Phieu thu'
+
+-- CT003 - Phieu chi
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('CT003', N'Phieu chi', N'Chung tu ghi nhan tien chi cho nha cung cap')
+PRINT 'Da them CT003 - Phieu chi'
+
+-- CT004 - Phieu nhap kho
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('CT004', N'Phieu nhap kho', N'Chung tu ghi nhan hang hoa nhap kho')
+PRINT 'Da them CT004 - Phieu nhap kho'
+
+-- CT005 - Phieu xuat kho
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('CT005', N'Phieu xuat kho', N'Chung tu ghi nhan hang hoa xuat kho')
+PRINT 'Da them CT005 - Phieu xuat kho'
+
+-- CT006 - Phieu yeu cau tra hang
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('CT006', N'Phieu yeu cau tra hang', N'Chung tu ghi nhan yeu cau tra hang tu khach hang')
+PRINT 'Da them CT006 - Phieu yeu cau tra hang'
+
+-- BILL - Phieu tinh tien
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('BILL', N'Phieu tinh tien', N'Chung tu ghi nhan doanh thu tu phieu tinh tien - ...')
+PRINT 'Da them BILL - Phieu tinh tien'
+
+-- PT - Phieu Thu
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('PT', N'Phieu Thu', N'Chung tu thu tien')
+PRINT 'Da them PT - Phieu Thu'
+GO
+
+-- ========================================
+-- KIEM TRA KET QUA
+-- ========================================
+PRINT ''
+PRINT '========================================='
+PRINT 'KIEM TRA KET QUA'
+PRINT '========================================='
+
+SELECT 
+    MALOAICT AS [Ma loai CT],
+    TENCT AS [Ten chung tu],
+    MOTA AS [Mo ta]
+FROM LOAICT
+ORDER BY 
+    CASE MALOAICT
+        WHEN 'CT001' THEN 1
+        WHEN 'CT002' THEN 2
+        WHEN 'CT003' THEN 3
+        WHEN 'CT004' THEN 4
+        WHEN 'CT005' THEN 5
+        WHEN 'CT006' THEN 6
+        WHEN 'BILL' THEN 7
+        WHEN 'PT' THEN 8
+        ELSE 9
+    END
+
+DECLARE @SoLoaiCT INT
+SELECT @SoLoaiCT = COUNT(*) FROM LOAICT
+PRINT ''
+PRINT 'Tong so loai chung tu: ' + CAST(@SoLoaiCT AS VARCHAR(10))
+PRINT ''
+PRINT 'Da tao xong du lieu loai chung tu!'
+GO

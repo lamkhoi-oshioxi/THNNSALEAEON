@@ -1,0 +1,951 @@
+﻿namespace THNNSALEAEON
+{
+
+    partial class Fr7BILL
+    {
+        string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            this.components = new System.ComponentModel.Container();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Fr7BILL));
+            this.groupBoxkh = new System.Windows.Forms.GroupBox();
+            this.dataGridViewKH = new System.Windows.Forms.DataGridView();
+            this.mAKHDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.tENKHDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.dIACHIKHDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.sDTKHDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.gIOITINHDataGridViewCheckBoxColumn = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.kHACHHANGBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.tHNNSALEAEONDsKH = new THNNSALEAEON.THNNSALEAEONDsKH();
+            this.btnHuyTimKH = new System.Windows.Forms.Button();
+            this.btnTimKH = new System.Windows.Forms.Button();
+            this.txtsodt = new System.Windows.Forms.TextBox();
+            this.txtdc = new System.Windows.Forms.TextBox();
+            this.txttenkh = new System.Windows.Forms.TextBox();
+            this.txtmskh = new System.Windows.Forms.TextBox();
+            this.txtTimKH = new System.Windows.Forms.TextBox();
+            this.lbsodt = new System.Windows.Forms.Label();
+            this.lbdc = new System.Windows.Forms.Label();
+            this.lbtenkh = new System.Windows.Forms.Label();
+            this.lbmskh = new System.Windows.Forms.Label();
+            this.lbnewKH = new System.Windows.Forms.Label();
+            this.lbKH = new System.Windows.Forms.Label();
+            this.kHACHHANGTableAdapter = new THNNSALEAEON.THNNSALEAEONDsKHTableAdapters.KHACHHANGTableAdapter();
+            this.toolStrip1 = new System.Windows.Forms.ToolStrip();
+            this.groupBoxDUOI = new System.Windows.Forms.GroupBox();
+            this.checkBoxLoai = new System.Windows.Forms.CheckBox();
+            this.comboBoxNV = new System.Windows.Forms.ComboBox();
+            this.nHANVIENBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.tHNNSALEAEONDsNV = new THNNSALEAEON.THNNSALEAEONDsNV();
+            this.btnLapP = new System.Windows.Forms.Button();
+            this.btnchonnv = new System.Windows.Forms.Button();
+            this.lbngaylap = new System.Windows.Forms.Label();
+            this.lbmsbill = new System.Windows.Forms.Label();
+            this.lbtngaylap = new System.Windows.Forms.Label();
+            this.lbmsnv = new System.Windows.Forms.Label();
+            this.lbtmsbill = new System.Windows.Forms.Label();
+            this.lbms = new System.Windows.Forms.Label();
+            this.nHANVIEN_TableAdapter = new THNNSALEAEON.THNNSALEAEONDsNVTableAdapters.NHANVIEN_TableAdapter();
+            this.bindingSourceBILL = new System.Windows.Forms.BindingSource(this.components);
+            this.tHNNSALEAEONDSBILL = new THNNSALEAEON.THNNSALEAEONDSBILL();
+            this.dMBILLTableAdapter = new THNNSALEAEON.THNNSALEAEONDSBILLTableAdapters.DMBILLTableAdapter();
+            this.label1 = new System.Windows.Forms.Label();
+            this.btndongbill = new System.Windows.Forms.Button();
+            this.btnthoatform = new System.Windows.Forms.Button();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.groupBoxSanPham = new System.Windows.Forms.GroupBox();
+            this.txtMaSP = new System.Windows.Forms.TextBox();
+            this.txtSoLuong = new System.Windows.Forms.TextBox();
+            this.cboGiamGia = new System.Windows.Forms.ComboBox();
+            this.btnThemSP = new System.Windows.Forms.Button();
+            this.btnXoaSP = new System.Windows.Forms.Button();
+            this.lblMaSP = new System.Windows.Forms.Label();
+            this.lblSoLuong = new System.Windows.Forms.Label();
+            this.lblGiamGia = new System.Windows.Forms.Label();
+            this.dgvChiTietBill = new System.Windows.Forms.DataGridView();
+            this.groupBoxTongTien = new System.Windows.Forms.GroupBox();
+            this.lblTongTienValue = new System.Windows.Forms.Label();
+            this.lblVATValue = new System.Windows.Forms.Label();
+            this.lblTongThanhToanValue = new System.Windows.Forms.Label();
+            this.lblTongTien = new System.Windows.Forms.Label();
+            this.lblVAT = new System.Windows.Forms.Label();
+            this.lblTongThanhToan = new System.Windows.Forms.Label();
+            this.radioTienMat = new System.Windows.Forms.RadioButton();
+            this.radioChuyenKhoan = new System.Windows.Forms.RadioButton();
+            this.lblHinhThucTT = new System.Windows.Forms.Label();
+            this.groupBoxkh.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridViewKH)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.kHACHHANGBindingSource)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tHNNSALEAEONDsKH)).BeginInit();
+            this.groupBoxDUOI.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nHANVIENBindingSource)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tHNNSALEAEONDsNV)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.bindingSourceBILL)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tHNNSALEAEONDSBILL)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.groupBoxSanPham.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvChiTietBill)).BeginInit();
+            this.groupBoxTongTien.SuspendLayout();
+            this.SuspendLayout();
+            // 
+            // groupBoxkh
+            // 
+            this.groupBoxkh.Controls.Add(this.dataGridViewKH);
+            this.groupBoxkh.Controls.Add(this.btnHuyTimKH);
+            this.groupBoxkh.Controls.Add(this.btnTimKH);
+            this.groupBoxkh.Controls.Add(this.txtsodt);
+            this.groupBoxkh.Controls.Add(this.txtdc);
+            this.groupBoxkh.Controls.Add(this.txttenkh);
+            this.groupBoxkh.Controls.Add(this.txtmskh);
+            this.groupBoxkh.Controls.Add(this.txtTimKH);
+            this.groupBoxkh.Controls.Add(this.lbsodt);
+            this.groupBoxkh.Controls.Add(this.lbdc);
+            this.groupBoxkh.Controls.Add(this.lbtenkh);
+            this.groupBoxkh.Controls.Add(this.lbmskh);
+            this.groupBoxkh.Controls.Add(this.lbnewKH);
+            this.groupBoxkh.Controls.Add(this.lbKH);
+            this.groupBoxkh.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBoxkh.Location = new System.Drawing.Point(18, 94);
+            this.groupBoxkh.Name = "groupBoxkh";
+            this.groupBoxkh.Size = new System.Drawing.Size(1503, 254);
+            this.groupBoxkh.TabIndex = 0;
+            this.groupBoxkh.TabStop = false;
+            this.groupBoxkh.Text = "THÔNG TIN KHÁCH HÀNG PHIẾU TÍNH TIỀN";
+            // 
+            // dataGridViewKH
+            // 
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dataGridViewKH.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            this.dataGridViewKH.AutoGenerateColumns = false;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewKH.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            this.dataGridViewKH.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataGridViewKH.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.mAKHDataGridViewTextBoxColumn,
+            this.tENKHDataGridViewTextBoxColumn,
+            this.dIACHIKHDataGridViewTextBoxColumn,
+            this.sDTKHDataGridViewTextBoxColumn,
+            this.gIOITINHDataGridViewCheckBoxColumn});
+            this.dataGridViewKH.DataSource = this.kHACHHANGBindingSource;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dataGridViewKH.DefaultCellStyle = dataGridViewCellStyle3;
+            this.dataGridViewKH.Location = new System.Drawing.Point(0, 104);
+            this.dataGridViewKH.Name = "dataGridViewKH";
+            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle4.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewKH.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            this.dataGridViewKH.RowHeadersWidth = 62;
+            this.dataGridViewKH.RowTemplate.Height = 28;
+            this.dataGridViewKH.Size = new System.Drawing.Size(1439, 144);
+            this.dataGridViewKH.TabIndex = 3;
+            this.dataGridViewKH.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewKH_CellContentClick);
+            // 
+            // mAKHDataGridViewTextBoxColumn
+            // 
+            this.mAKHDataGridViewTextBoxColumn.DataPropertyName = "MAKH";
+            this.mAKHDataGridViewTextBoxColumn.HeaderText = "Mã khách hàng";
+            this.mAKHDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.mAKHDataGridViewTextBoxColumn.Name = "mAKHDataGridViewTextBoxColumn";
+            this.mAKHDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // tENKHDataGridViewTextBoxColumn
+            // 
+            this.tENKHDataGridViewTextBoxColumn.DataPropertyName = "TENKH";
+            this.tENKHDataGridViewTextBoxColumn.HeaderText = "Họ tên";
+            this.tENKHDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.tENKHDataGridViewTextBoxColumn.Name = "tENKHDataGridViewTextBoxColumn";
+            this.tENKHDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // dIACHIKHDataGridViewTextBoxColumn
+            // 
+            this.dIACHIKHDataGridViewTextBoxColumn.DataPropertyName = "DIACHIKH";
+            this.dIACHIKHDataGridViewTextBoxColumn.HeaderText = "Địa chỉ";
+            this.dIACHIKHDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.dIACHIKHDataGridViewTextBoxColumn.Name = "dIACHIKHDataGridViewTextBoxColumn";
+            this.dIACHIKHDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // sDTKHDataGridViewTextBoxColumn
+            // 
+            this.sDTKHDataGridViewTextBoxColumn.DataPropertyName = "SDTKH";
+            this.sDTKHDataGridViewTextBoxColumn.HeaderText = "Số điện thoại";
+            this.sDTKHDataGridViewTextBoxColumn.MinimumWidth = 8;
+            this.sDTKHDataGridViewTextBoxColumn.Name = "sDTKHDataGridViewTextBoxColumn";
+            this.sDTKHDataGridViewTextBoxColumn.Width = 150;
+            // 
+            // gIOITINHDataGridViewCheckBoxColumn
+            // 
+            this.gIOITINHDataGridViewCheckBoxColumn.DataPropertyName = "GIOITINH";
+            this.gIOITINHDataGridViewCheckBoxColumn.HeaderText = "Giới tính";
+            this.gIOITINHDataGridViewCheckBoxColumn.MinimumWidth = 8;
+            this.gIOITINHDataGridViewCheckBoxColumn.Name = "gIOITINHDataGridViewCheckBoxColumn";
+            this.gIOITINHDataGridViewCheckBoxColumn.Width = 150;
+            // 
+            // kHACHHANGBindingSource
+            // 
+            this.kHACHHANGBindingSource.DataMember = "KHACHHANG";
+            this.kHACHHANGBindingSource.DataSource = this.tHNNSALEAEONDsKH;
+            // 
+            // tHNNSALEAEONDsKH
+            // 
+            this.tHNNSALEAEONDsKH.DataSetName = "THNNSALEAEONDsKH";
+            this.tHNNSALEAEONDsKH.SchemaSerializationMode = System.Data.SchemaSerializationMode.IncludeSchema;
+            // 
+            // btnHuyTimKH
+            // 
+            this.btnHuyTimKH.BackColor = System.Drawing.Color.MediumVioletRed;
+            this.btnHuyTimKH.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnHuyTimKH.ForeColor = System.Drawing.Color.White;
+            this.btnHuyTimKH.Location = new System.Drawing.Point(991, 43);
+            this.btnHuyTimKH.Name = "btnHuyTimKH";
+            this.btnHuyTimKH.Size = new System.Drawing.Size(143, 40);
+            this.btnHuyTimKH.TabIndex = 2;
+            this.btnHuyTimKH.Text = "HỦY TÌM";
+            this.btnHuyTimKH.UseVisualStyleBackColor = false;
+            this.btnHuyTimKH.Visible = false;
+            this.btnHuyTimKH.Click += new System.EventHandler(this.btnHuyTimKH_Click_1);
+            // 
+            // btnTimKH
+            // 
+            this.btnTimKH.BackColor = System.Drawing.Color.MediumVioletRed;
+            this.btnTimKH.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTimKH.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.btnTimKH.Location = new System.Drawing.Point(819, 40);
+            this.btnTimKH.Name = "btnTimKH";
+            this.btnTimKH.Size = new System.Drawing.Size(162, 40);
+            this.btnTimKH.TabIndex = 2;
+            this.btnTimKH.Text = "TÌM";
+            this.btnTimKH.UseVisualStyleBackColor = false;
+            this.btnTimKH.Click += new System.EventHandler(this.btnTimKH_Click);
+            // 
+            // txtsodt
+            // 
+            this.txtsodt.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtsodt.Location = new System.Drawing.Point(1230, 172);
+            this.txtsodt.Name = "txtsodt";
+            this.txtsodt.Size = new System.Drawing.Size(163, 32);
+            this.txtsodt.TabIndex = 1;
+            this.txtsodt.Visible = false;
+            // 
+            // txtdc
+            // 
+            this.txtdc.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtdc.Location = new System.Drawing.Point(819, 165);
+            this.txtdc.Name = "txtdc";
+            this.txtdc.Size = new System.Drawing.Size(299, 32);
+            this.txtdc.TabIndex = 1;
+            this.txtdc.Visible = false;
+            // 
+            // txttenkh
+            // 
+            this.txttenkh.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txttenkh.Location = new System.Drawing.Point(373, 161);
+            this.txttenkh.Name = "txttenkh";
+            this.txttenkh.Size = new System.Drawing.Size(269, 32);
+            this.txttenkh.TabIndex = 1;
+            this.txttenkh.Visible = false;
+            // 
+            // txtmskh
+            // 
+            this.txtmskh.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtmskh.Location = new System.Drawing.Point(108, 155);
+            this.txtmskh.Name = "txtmskh";
+            this.txtmskh.Size = new System.Drawing.Size(117, 32);
+            this.txtmskh.TabIndex = 1;
+            this.txtmskh.Visible = false;
+            // 
+            // txtTimKH
+            // 
+            this.txtTimKH.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtTimKH.Location = new System.Drawing.Point(523, 43);
+            this.txtTimKH.Name = "txtTimKH";
+            this.txtTimKH.Size = new System.Drawing.Size(261, 32);
+            this.txtTimKH.TabIndex = 1;
+            // 
+            // lbsodt
+            // 
+            this.lbsodt.AutoSize = true;
+            this.lbsodt.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbsodt.Location = new System.Drawing.Point(1141, 172);
+            this.lbsodt.Name = "lbsodt";
+            this.lbsodt.Size = new System.Drawing.Size(53, 25);
+            this.lbsodt.TabIndex = 0;
+            this.lbsodt.Text = "SDT";
+            this.lbsodt.Visible = false;
+            // 
+            // lbdc
+            // 
+            this.lbdc.AutoSize = true;
+            this.lbdc.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbdc.Location = new System.Drawing.Point(666, 168);
+            this.lbdc.Name = "lbdc";
+            this.lbdc.Size = new System.Drawing.Size(127, 25);
+            this.lbdc.TabIndex = 0;
+            this.lbdc.Text = "Địa chỉ KH:";
+            this.lbdc.Visible = false;
+            // 
+            // lbtenkh
+            // 
+            this.lbtenkh.AutoSize = true;
+            this.lbtenkh.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbtenkh.Location = new System.Drawing.Point(282, 161);
+            this.lbtenkh.Name = "lbtenkh";
+            this.lbtenkh.Size = new System.Drawing.Size(85, 25);
+            this.lbtenkh.TabIndex = 0;
+            this.lbtenkh.Text = "Tên KH";
+            this.lbtenkh.Visible = false;
+            // 
+            // lbmskh
+            // 
+            this.lbmskh.AutoSize = true;
+            this.lbmskh.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbmskh.Location = new System.Drawing.Point(13, 155);
+            this.lbmskh.Name = "lbmskh";
+            this.lbmskh.Size = new System.Drawing.Size(77, 25);
+            this.lbmskh.TabIndex = 0;
+            this.lbmskh.Text = "Mã KH";
+            this.lbmskh.Visible = false;
+            // 
+            // lbnewKH
+            // 
+            this.lbnewKH.AutoSize = true;
+            this.lbnewKH.Location = new System.Drawing.Point(11, 104);
+            this.lbnewKH.Name = "lbnewKH";
+            this.lbnewKH.Size = new System.Drawing.Size(371, 25);
+            this.lbnewKH.TabIndex = 0;
+            this.lbnewKH.Text = "Nhập thông tin khách hàng mới:";
+            this.lbnewKH.Visible = false;
+            // 
+            // lbKH
+            // 
+            this.lbKH.AutoSize = true;
+            this.lbKH.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbKH.Location = new System.Drawing.Point(5, 43);
+            this.lbKH.Name = "lbKH";
+            this.lbKH.Size = new System.Drawing.Size(501, 25);
+            this.lbKH.TabIndex = 0;
+            this.lbKH.Text = "Nhập mã số / họ tên / địa chỉ / sdt khách hàng: ";
+            // 
+            // kHACHHANGTableAdapter
+            // 
+            this.kHACHHANGTableAdapter.ClearBeforeFill = true;
+            // 
+            // toolStrip1
+            // 
+            this.toolStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
+            this.toolStrip1.Location = new System.Drawing.Point(0, 0);
+            this.toolStrip1.Name = "toolStrip1";
+            this.toolStrip1.Size = new System.Drawing.Size(1756, 25);
+            this.toolStrip1.TabIndex = 1;
+            this.toolStrip1.Text = "toolStrip1";
+            // 
+            // groupBoxDUOI
+            // 
+            this.groupBoxDUOI.Controls.Add(this.checkBoxLoai);
+            this.groupBoxDUOI.Controls.Add(this.comboBoxNV);
+            this.groupBoxDUOI.Controls.Add(this.btnLapP);
+            this.groupBoxDUOI.Controls.Add(this.btnchonnv);
+            this.groupBoxDUOI.Controls.Add(this.lbngaylap);
+            this.groupBoxDUOI.Controls.Add(this.lbmsbill);
+            this.groupBoxDUOI.Controls.Add(this.lbtngaylap);
+            this.groupBoxDUOI.Controls.Add(this.lbmsnv);
+            this.groupBoxDUOI.Controls.Add(this.lbtmsbill);
+            this.groupBoxDUOI.Controls.Add(this.lbms);
+            this.groupBoxDUOI.Location = new System.Drawing.Point(18, 363);
+            this.groupBoxDUOI.Name = "groupBoxDUOI";
+            this.groupBoxDUOI.Size = new System.Drawing.Size(1503, 101);
+            this.groupBoxDUOI.TabIndex = 2;
+            this.groupBoxDUOI.TabStop = false;
+            this.groupBoxDUOI.Text = "THÔNG TIN KHÁCH HÀNG PHIẾU TÍNH TIỀN";
+            this.groupBoxDUOI.Visible = false;
+            // 
+            // checkBoxLoai
+            // 
+            this.checkBoxLoai.AutoSize = true;
+            this.checkBoxLoai.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.checkBoxLoai.Location = new System.Drawing.Point(1123, 42);
+            this.checkBoxLoai.Name = "checkBoxLoai";
+            this.checkBoxLoai.Size = new System.Drawing.Size(102, 29);
+            this.checkBoxLoai.TabIndex = 5;
+            this.checkBoxLoai.Text = "Bán lẻ";
+            this.checkBoxLoai.UseVisualStyleBackColor = true;
+            this.checkBoxLoai.Visible = false;
+            this.checkBoxLoai.CheckedChanged += new System.EventHandler(this.checkBoxLoai_CheckedChanged);
+            // 
+            // comboBoxNV
+            // 
+            this.comboBoxNV.DataSource = this.nHANVIENBindingSource;
+            this.comboBoxNV.DisplayMember = "TENNV";
+            this.comboBoxNV.FormattingEnabled = true;
+            this.comboBoxNV.Location = new System.Drawing.Point(215, 39);
+            this.comboBoxNV.Name = "comboBoxNV";
+            this.comboBoxNV.Size = new System.Drawing.Size(242, 28);
+            this.comboBoxNV.TabIndex = 4;
+            this.comboBoxNV.ValueMember = "MANV";
+            this.comboBoxNV.SelectedIndexChanged += new System.EventHandler(this.comboBoxNV_SelectedIndexChanged);
+            // 
+            // nHANVIENBindingSource
+            // 
+            this.nHANVIENBindingSource.DataMember = "NHANVIEN_";
+            this.nHANVIENBindingSource.DataSource = this.tHNNSALEAEONDsNV;
+            // 
+            // tHNNSALEAEONDsNV
+            // 
+            this.tHNNSALEAEONDsNV.DataSetName = "THNNSALEAEONDsNV";
+            this.tHNNSALEAEONDsNV.SchemaSerializationMode = System.Data.SchemaSerializationMode.IncludeSchema;
+            // 
+            // btnLapP
+            // 
+            this.btnLapP.BackColor = System.Drawing.Color.MediumVioletRed;
+            this.btnLapP.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnLapP.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.btnLapP.Location = new System.Drawing.Point(1360, 25);
+            this.btnLapP.Name = "btnLapP";
+            this.btnLapP.Size = new System.Drawing.Size(123, 49);
+            this.btnLapP.TabIndex = 2;
+            this.btnLapP.Text = "Lập phiếu";
+            this.btnLapP.UseVisualStyleBackColor = false;
+            this.btnLapP.Visible = false;
+            this.btnLapP.Click += new System.EventHandler(this.btnLapP_Click);
+            // 
+            // btnchonnv
+            // 
+            this.btnchonnv.BackColor = System.Drawing.Color.MediumVioletRed;
+            this.btnchonnv.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnchonnv.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.btnchonnv.Location = new System.Drawing.Point(1248, 25);
+            this.btnchonnv.Name = "btnchonnv";
+            this.btnchonnv.Size = new System.Drawing.Size(96, 47);
+            this.btnchonnv.TabIndex = 2;
+            this.btnchonnv.Text = "CHỌN";
+            this.btnchonnv.UseVisualStyleBackColor = false;
+            this.btnchonnv.Click += new System.EventHandler(this.btnchonnv_Click_1);
+            // 
+            // lbngaylap
+            // 
+            this.lbngaylap.AutoSize = true;
+            this.lbngaylap.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbngaylap.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lbngaylap.Location = new System.Drawing.Point(987, 43);
+            this.lbngaylap.Name = "lbngaylap";
+            this.lbngaylap.Size = new System.Drawing.Size(60, 22);
+            this.lbngaylap.TabIndex = 0;
+            this.lbngaylap.Text = "NGÀY";
+            this.lbngaylap.Visible = false;
+            // 
+            // lbmsbill
+            // 
+            this.lbmsbill.AutoSize = true;
+            this.lbmsbill.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbmsbill.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lbmsbill.Location = new System.Drawing.Point(707, 43);
+            this.lbmsbill.Name = "lbmsbill";
+            this.lbmsbill.Size = new System.Drawing.Size(115, 22);
+            this.lbmsbill.TabIndex = 0;
+            this.lbmsbill.Text = "MÃ SỐ BILL";
+            this.lbmsbill.Visible = false;
+            // 
+            // lbtngaylap
+            // 
+            this.lbtngaylap.AutoSize = true;
+            this.lbtngaylap.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbtngaylap.Location = new System.Drawing.Point(867, 42);
+            this.lbtngaylap.Name = "lbtngaylap";
+            this.lbtngaylap.Size = new System.Drawing.Size(114, 25);
+            this.lbtngaylap.TabIndex = 0;
+            this.lbtngaylap.Text = "Ngày Lập:";
+            this.lbtngaylap.Visible = false;
+            // 
+            // lbmsnv
+            // 
+            this.lbmsnv.AutoSize = true;
+            this.lbmsnv.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbmsnv.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lbmsnv.Location = new System.Drawing.Point(482, 43);
+            this.lbmsnv.Name = "lbmsnv";
+            this.lbmsnv.Size = new System.Drawing.Size(100, 22);
+            this.lbmsnv.TabIndex = 0;
+            this.lbmsnv.Text = "MÃ SỐ NV";
+            // 
+            // lbtmsbill
+            // 
+            this.lbtmsbill.AutoSize = true;
+            this.lbtmsbill.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbtmsbill.Location = new System.Drawing.Point(600, 40);
+            this.lbtmsbill.Name = "lbtmsbill";
+            this.lbtmsbill.Size = new System.Drawing.Size(101, 25);
+            this.lbtmsbill.TabIndex = 0;
+            this.lbtmsbill.Text = "Mã BILL:";
+            this.lbtmsbill.Visible = false;
+            // 
+            // lbms
+            // 
+            this.lbms.AutoSize = true;
+            this.lbms.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbms.Location = new System.Drawing.Point(15, 39);
+            this.lbms.Name = "lbms";
+            this.lbms.Size = new System.Drawing.Size(190, 25);
+            this.lbms.TabIndex = 0;
+            this.lbms.Text = "Chọn Nhân viên: ";
+            // 
+            // nHANVIEN_TableAdapter
+            // 
+            this.nHANVIEN_TableAdapter.ClearBeforeFill = true;
+            // 
+            // bindingSourceBILL
+            // 
+            this.bindingSourceBILL.DataMember = "DMBILL";
+            this.bindingSourceBILL.DataSource = this.tHNNSALEAEONDSBILL;
+            // 
+            // tHNNSALEAEONDSBILL
+            // 
+            this.tHNNSALEAEONDSBILL.DataSetName = "THNNSALEAEONDSBILL";
+            this.tHNNSALEAEONDSBILL.SchemaSerializationMode = System.Data.SchemaSerializationMode.IncludeSchema;
+            // 
+            // dMBILLTableAdapter
+            // 
+            this.dMBILLTableAdapter.ClearBeforeFill = true;
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.ForeColor = System.Drawing.Color.MediumVioletRed;
+            this.label1.Location = new System.Drawing.Point(660, 34);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(492, 29);
+            this.label1.TabIndex = 3;
+            this.label1.Text = "DANH MỤC PHIẾU TÍNH TIỀN - BILL";
+            // 
+            // btndongbill
+            // 
+            this.btndongbill.BackColor = System.Drawing.Color.MediumVioletRed;
+            this.btndongbill.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btndongbill.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.btndongbill.Location = new System.Drawing.Point(1263, 481);
+            this.btndongbill.Name = "btndongbill";
+            this.btndongbill.Size = new System.Drawing.Size(148, 43);
+            this.btndongbill.TabIndex = 4;
+            this.btndongbill.Text = "ĐÓNG FORM";
+            this.btndongbill.UseVisualStyleBackColor = false;
+            this.btndongbill.Click += new System.EventHandler(this.btndongbill_Click_1);
+            // 
+            // btnthoatform
+            // 
+            this.btnthoatform.BackColor = System.Drawing.Color.MediumVioletRed;
+            this.btnthoatform.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnthoatform.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.btnthoatform.Location = new System.Drawing.Point(1417, 481);
+            this.btnthoatform.Name = "btnthoatform";
+            this.btnthoatform.Size = new System.Drawing.Size(104, 43);
+            this.btnthoatform.TabIndex = 5;
+            this.btnthoatform.Text = "THOÁT";
+            this.btnthoatform.UseVisualStyleBackColor = false;
+            this.btnthoatform.Click += new System.EventHandler(this.btnthoatform_Click_1);
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
+            this.pictureBox1.Location = new System.Drawing.Point(28, 12);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(138, 67);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.pictureBox1.TabIndex = 6;
+            this.pictureBox1.TabStop = false;
+            // 
+            // groupBoxSanPham
+            // 
+            this.groupBoxSanPham.Controls.Add(this.txtMaSP);
+            this.groupBoxSanPham.Controls.Add(this.txtSoLuong);
+            this.groupBoxSanPham.Controls.Add(this.cboGiamGia);
+            this.groupBoxSanPham.Controls.Add(this.btnThemSP);
+            this.groupBoxSanPham.Controls.Add(this.btnXoaSP);
+            this.groupBoxSanPham.Controls.Add(this.lblMaSP);
+            this.groupBoxSanPham.Controls.Add(this.lblSoLuong);
+            this.groupBoxSanPham.Controls.Add(this.lblGiamGia);
+            this.groupBoxSanPham.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
+            this.groupBoxSanPham.Location = new System.Drawing.Point(18, 470);
+            this.groupBoxSanPham.Name = "groupBoxSanPham";
+            this.groupBoxSanPham.Size = new System.Drawing.Size(1503, 120);
+            this.groupBoxSanPham.TabIndex = 7;
+            this.groupBoxSanPham.TabStop = false;
+            this.groupBoxSanPham.Text = "NHẬP SẢN PHẨM VÀO BILL";
+            this.groupBoxSanPham.Visible = false;
+            // 
+            // lblMaSP
+            // 
+            this.lblMaSP.AutoSize = true;
+            this.lblMaSP.Font = new System.Drawing.Font("Verdana", 10F);
+            this.lblMaSP.Location = new System.Drawing.Point(15, 40);
+            this.lblMaSP.Name = "lblMaSP";
+            this.lblMaSP.Size = new System.Drawing.Size(208, 25);
+            this.lblMaSP.TabIndex = 0;
+            this.lblMaSP.Text = "Mã SP (Quét mã):";
+            // 
+            // txtMaSP
+            // 
+            this.txtMaSP.Font = new System.Drawing.Font("Verdana", 10F);
+            this.txtMaSP.Location = new System.Drawing.Point(230, 37);
+            this.txtMaSP.Name = "txtMaSP";
+            this.txtMaSP.Size = new System.Drawing.Size(200, 32);
+            this.txtMaSP.TabIndex = 1;
+            this.txtMaSP.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtMaSP_KeyDown);
+            // 
+            // lblSoLuong
+            // 
+            this.lblSoLuong.AutoSize = true;
+            this.lblSoLuong.Font = new System.Drawing.Font("Verdana", 10F);
+            this.lblSoLuong.Location = new System.Drawing.Point(450, 40);
+            this.lblSoLuong.Name = "lblSoLuong";
+            this.lblSoLuong.Size = new System.Drawing.Size(113, 25);
+            this.lblSoLuong.TabIndex = 2;
+            this.lblSoLuong.Text = "Số lượng:";
+            // 
+            // txtSoLuong
+            // 
+            this.txtSoLuong.Font = new System.Drawing.Font("Verdana", 10F);
+            this.txtSoLuong.Location = new System.Drawing.Point(570, 37);
+            this.txtSoLuong.Name = "txtSoLuong";
+            this.txtSoLuong.Size = new System.Drawing.Size(100, 32);
+            this.txtSoLuong.TabIndex = 3;
+            this.txtSoLuong.Text = "1";
+            this.txtSoLuong.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            // 
+            // lblGiamGia
+            // 
+            this.lblGiamGia.AutoSize = true;
+            this.lblGiamGia.Font = new System.Drawing.Font("Verdana", 10F);
+            this.lblGiamGia.Location = new System.Drawing.Point(690, 40);
+            this.lblGiamGia.Name = "lblGiamGia";
+            this.lblGiamGia.Size = new System.Drawing.Size(109, 25);
+            this.lblGiamGia.TabIndex = 4;
+            this.lblGiamGia.Text = "Giảm giá:";
+            // 
+            // cboGiamGia
+            // 
+            this.cboGiamGia.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboGiamGia.Font = new System.Drawing.Font("Verdana", 10F);
+            this.cboGiamGia.FormattingEnabled = true;
+            this.cboGiamGia.Location = new System.Drawing.Point(805, 37);
+            this.cboGiamGia.Name = "cboGiamGia";
+            this.cboGiamGia.Size = new System.Drawing.Size(250, 33);
+            this.cboGiamGia.TabIndex = 5;
+            // 
+            // btnThemSP
+            // 
+            this.btnThemSP.BackColor = System.Drawing.Color.MediumSeaGreen;
+            this.btnThemSP.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold);
+            this.btnThemSP.ForeColor = System.Drawing.Color.White;
+            this.btnThemSP.Location = new System.Drawing.Point(1075, 30);
+            this.btnThemSP.Name = "btnThemSP";
+            this.btnThemSP.Size = new System.Drawing.Size(130, 45);
+            this.btnThemSP.TabIndex = 6;
+            this.btnThemSP.Text = "THÊM SP";
+            this.btnThemSP.UseVisualStyleBackColor = false;
+            this.btnThemSP.Click += new System.EventHandler(this.btnThemSP_Click);
+            // 
+            // btnXoaSP
+            // 
+            this.btnXoaSP.BackColor = System.Drawing.Color.Crimson;
+            this.btnXoaSP.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold);
+            this.btnXoaSP.ForeColor = System.Drawing.Color.White;
+            this.btnXoaSP.Location = new System.Drawing.Point(1220, 30);
+            this.btnXoaSP.Name = "btnXoaSP";
+            this.btnXoaSP.Size = new System.Drawing.Size(130, 45);
+            this.btnXoaSP.TabIndex = 7;
+            this.btnXoaSP.Text = "XÓA SP";
+            this.btnXoaSP.UseVisualStyleBackColor = false;
+            this.btnXoaSP.Click += new System.EventHandler(this.btnXoaSP_Click);
+            // 
+            // dgvChiTietBill
+            // 
+            this.dgvChiTietBill.AllowUserToAddRows = false;
+            this.dgvChiTietBill.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvChiTietBill.BackgroundColor = System.Drawing.Color.White;
+            this.dgvChiTietBill.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvChiTietBill.Location = new System.Drawing.Point(18, 596);
+            this.dgvChiTietBill.Name = "dgvChiTietBill";
+            this.dgvChiTietBill.ReadOnly = true;
+            this.dgvChiTietBill.RowHeadersWidth = 62;
+            this.dgvChiTietBill.RowTemplate.Height = 28;
+            this.dgvChiTietBill.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvChiTietBill.Size = new System.Drawing.Size(1100, 250);
+            this.dgvChiTietBill.TabIndex = 8;
+            this.dgvChiTietBill.Visible = false;
+            // 
+            // groupBoxTongTien
+            // 
+            this.groupBoxTongTien.Controls.Add(this.lblHinhThucTT);
+            this.groupBoxTongTien.Controls.Add(this.radioTienMat);
+            this.groupBoxTongTien.Controls.Add(this.radioChuyenKhoan);
+            this.groupBoxTongTien.Controls.Add(this.lblTongTienValue);
+            this.groupBoxTongTien.Controls.Add(this.lblVATValue);
+            this.groupBoxTongTien.Controls.Add(this.lblTongThanhToanValue);
+            this.groupBoxTongTien.Controls.Add(this.lblTongTien);
+            this.groupBoxTongTien.Controls.Add(this.lblVAT);
+            this.groupBoxTongTien.Controls.Add(this.lblTongThanhToan);
+            this.groupBoxTongTien.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
+            this.groupBoxTongTien.Location = new System.Drawing.Point(1124, 596);
+            this.groupBoxTongTien.Name = "groupBoxTongTien";
+            this.groupBoxTongTien.Size = new System.Drawing.Size(397, 250);
+            this.groupBoxTongTien.TabIndex = 9;
+            this.groupBoxTongTien.TabStop = false;
+            this.groupBoxTongTien.Text = "THANH TOÁN";
+            this.groupBoxTongTien.Visible = false;
+            // 
+            // lblHinhThucTT
+            // 
+            this.lblHinhThucTT.AutoSize = true;
+            this.lblHinhThucTT.Font = new System.Drawing.Font("Verdana", 9F, System.Drawing.FontStyle.Bold);
+            this.lblHinhThucTT.Location = new System.Drawing.Point(15, 35);
+            this.lblHinhThucTT.Name = "lblHinhThucTT";
+            this.lblHinhThucTT.Size = new System.Drawing.Size(217, 22);
+            this.lblHinhThucTT.TabIndex = 0;
+            this.lblHinhThucTT.Text = "Hình thức thanh toán:";
+            // 
+            // radioTienMat
+            // 
+            this.radioTienMat.AutoSize = true;
+            this.radioTienMat.Checked = true;
+            this.radioTienMat.Font = new System.Drawing.Font("Verdana", 9F);
+            this.radioTienMat.Location = new System.Drawing.Point(20, 65);
+            this.radioTienMat.Name = "radioTienMat";
+            this.radioTienMat.Size = new System.Drawing.Size(119, 26);
+            this.radioTienMat.TabIndex = 1;
+            this.radioTienMat.TabStop = true;
+            this.radioTienMat.Text = "Tiền mặt";
+            this.radioTienMat.UseVisualStyleBackColor = true;
+            this.radioTienMat.CheckedChanged += new System.EventHandler(this.radioTienMat_CheckedChanged);
+            // 
+            // radioChuyenKhoan
+            // 
+            this.radioChuyenKhoan.AutoSize = true;
+            this.radioChuyenKhoan.Font = new System.Drawing.Font("Verdana", 9F);
+            this.radioChuyenKhoan.Location = new System.Drawing.Point(180, 65);
+            this.radioChuyenKhoan.Name = "radioChuyenKhoan";
+            this.radioChuyenKhoan.Size = new System.Drawing.Size(171, 26);
+            this.radioChuyenKhoan.TabIndex = 2;
+            this.radioChuyenKhoan.Text = "Chuyển khoản";
+            this.radioChuyenKhoan.UseVisualStyleBackColor = true;
+            // 
+            // lblTongTien
+            // 
+            this.lblTongTien.AutoSize = true;
+            this.lblTongTien.Font = new System.Drawing.Font("Verdana", 10F);
+            this.lblTongTien.Location = new System.Drawing.Point(15, 110);
+            this.lblTongTien.Name = "lblTongTien";
+            this.lblTongTien.Size = new System.Drawing.Size(120, 25);
+            this.lblTongTien.TabIndex = 3;
+            this.lblTongTien.Text = "Tổng tiền:";
+            // 
+            // lblTongTienValue
+            // 
+            this.lblTongTienValue.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
+            this.lblTongTienValue.ForeColor = System.Drawing.Color.Blue;
+            this.lblTongTienValue.Location = new System.Drawing.Point(150, 110);
+            this.lblTongTienValue.Name = "lblTongTienValue";
+            this.lblTongTienValue.Size = new System.Drawing.Size(230, 25);
+            this.lblTongTienValue.TabIndex = 4;
+            this.lblTongTienValue.Text = "0 VNĐ";
+            this.lblTongTienValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblVAT
+            // 
+            this.lblVAT.AutoSize = true;
+            this.lblVAT.Font = new System.Drawing.Font("Verdana", 10F);
+            this.lblVAT.Location = new System.Drawing.Point(15, 145);
+            this.lblVAT.Name = "lblVAT";
+            this.lblVAT.Size = new System.Drawing.Size(130, 25);
+            this.lblVAT.TabIndex = 5;
+            this.lblVAT.Text = "VAT (10%):";
+            // 
+            // lblVATValue
+            // 
+            this.lblVATValue.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
+            this.lblVATValue.ForeColor = System.Drawing.Color.Blue;
+            this.lblVATValue.Location = new System.Drawing.Point(150, 145);
+            this.lblVATValue.Name = "lblVATValue";
+            this.lblVATValue.Size = new System.Drawing.Size(230, 25);
+            this.lblVATValue.TabIndex = 6;
+            this.lblVATValue.Text = "0 VNĐ";
+            this.lblVATValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblTongThanhToan
+            // 
+            this.lblTongThanhToan.AutoSize = true;
+            this.lblTongThanhToan.Font = new System.Drawing.Font("Verdana", 11F, System.Drawing.FontStyle.Bold);
+            this.lblTongThanhToan.ForeColor = System.Drawing.Color.Red;
+            this.lblTongThanhToan.Location = new System.Drawing.Point(15, 190);
+            this.lblTongThanhToan.Name = "lblTongThanhToan";
+            this.lblTongThanhToan.Size = new System.Drawing.Size(213, 27);
+            this.lblTongThanhToan.TabIndex = 7;
+            this.lblTongThanhToan.Text = "TỔNG TT TOÁN:";
+            // 
+            // lblTongThanhToanValue
+            // 
+            this.lblTongThanhToanValue.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
+            this.lblTongThanhToanValue.ForeColor = System.Drawing.Color.Red;
+            this.lblTongThanhToanValue.Location = new System.Drawing.Point(150, 190);
+            this.lblTongThanhToanValue.Name = "lblTongThanhToanValue";
+            this.lblTongThanhToanValue.Size = new System.Drawing.Size(230, 30);
+            this.lblTongThanhToanValue.TabIndex = 8;
+            this.lblTongThanhToanValue.Text = "0 VNĐ";
+            this.lblTongThanhToanValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // Fr7BILL
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScroll = true;
+            this.AutoSize = true;
+            this.ClientSize = new System.Drawing.Size(1756, 900);
+            this.Controls.Add(this.groupBoxTongTien);
+            this.Controls.Add(this.dgvChiTietBill);
+            this.Controls.Add(this.groupBoxSanPham);
+            this.Controls.Add(this.pictureBox1);
+            this.Controls.Add(this.btnthoatform);
+            this.Controls.Add(this.btndongbill);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.groupBoxDUOI);
+            this.Controls.Add(this.toolStrip1);
+            this.Controls.Add(this.groupBoxkh);
+            this.Name = "Fr7BILL";
+            this.Text = "Fr7BILL - Phiếu Tính Tiền";
+            this.Load += new System.EventHandler(this.Fr7BILL_Load);
+            this.groupBoxkh.ResumeLayout(false);
+            this.groupBoxkh.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridViewKH)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.kHACHHANGBindingSource)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tHNNSALEAEONDsKH)).EndInit();
+            this.groupBoxDUOI.ResumeLayout(false);
+            this.groupBoxDUOI.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nHANVIENBindingSource)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tHNNSALEAEONDsNV)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.bindingSourceBILL)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.tHNNSALEAEONDSBILL)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.groupBoxSanPham.ResumeLayout(false);
+            this.groupBoxSanPham.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvChiTietBill)).EndInit();
+            this.groupBoxTongTien.ResumeLayout(false);
+            this.groupBoxTongTien.PerformLayout();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
+        }
+
+        #endregion
+
+        private System.Windows.Forms.GroupBox groupBoxkh;
+        private System.Windows.Forms.DataGridView dataGridViewKH;
+        private System.Windows.Forms.Button btnTimKH;
+        private System.Windows.Forms.TextBox txtTimKH;
+        private System.Windows.Forms.Label lbKH;
+        private System.Windows.Forms.Button btnHuyTimKH;
+        private THNNSALEAEONDsKH tHNNSALEAEONDsKH;
+        private System.Windows.Forms.BindingSource kHACHHANGBindingSource;
+        private THNNSALEAEONDsKHTableAdapters.KHACHHANGTableAdapter kHACHHANGTableAdapter;
+        private System.Windows.Forms.Label lbnewKH;
+        private System.Windows.Forms.TextBox txtdc;
+        private System.Windows.Forms.TextBox txttenkh;
+        private System.Windows.Forms.TextBox txtmskh;
+        private System.Windows.Forms.Label lbsodt;
+        private System.Windows.Forms.Label lbdc;
+        private System.Windows.Forms.Label lbtenkh;
+        private System.Windows.Forms.Label lbmskh;
+        private System.Windows.Forms.TextBox txtsodt;
+        private System.Windows.Forms.DataGridViewTextBoxColumn mAKHDataGridViewTextBoxColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn tENKHDataGridViewTextBoxColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn dIACHIKHDataGridViewTextBoxColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn sDTKHDataGridViewTextBoxColumn;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn gIOITINHDataGridViewCheckBoxColumn;
+        private System.Windows.Forms.ToolStrip toolStrip1;
+        private System.Windows.Forms.GroupBox groupBoxDUOI;
+        private System.Windows.Forms.Button btnchonnv;
+        private System.Windows.Forms.Label lbms;
+        private System.Windows.Forms.ComboBox comboBoxNV;
+        private System.Windows.Forms.Label lbmsnv;
+        private THNNSALEAEONDsNV tHNNSALEAEONDsNV;
+        private System.Windows.Forms.BindingSource nHANVIENBindingSource;
+        private THNNSALEAEONDsNVTableAdapters.NHANVIEN_TableAdapter nHANVIEN_TableAdapter;
+        private System.Windows.Forms.Label lbngaylap;
+        private System.Windows.Forms.Label lbmsbill;
+        private System.Windows.Forms.Label lbtngaylap;
+        private System.Windows.Forms.Label lbmsnv;
+        private System.Windows.Forms.Label lbtmsbill;
+        private System.Windows.Forms.CheckBox checkBoxLoai;
+        private System.Windows.Forms.Button btnLapP;
+        private System.Windows.Forms.BindingSource bindingSourceBILL;
+        private THNNSALEAEONDSBILL tHNNSALEAEONDSBILL;
+        private THNNSALEAEONDSBILLTableAdapters.DMBILLTableAdapter dMBILLTableAdapter;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Button btndongbill;
+        private System.Windows.Forms.Button btnthoatform;
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.GroupBox groupBoxSanPham;
+        private System.Windows.Forms.TextBox txtMaSP;
+        private System.Windows.Forms.TextBox txtSoLuong;
+        private System.Windows.Forms.ComboBox cboGiamGia;
+        private System.Windows.Forms.Button btnThemSP;
+        private System.Windows.Forms.Button btnXoaSP;
+        private System.Windows.Forms.Label lblMaSP;
+        private System.Windows.Forms.Label lblSoLuong;
+        private System.Windows.Forms.Label lblGiamGia;
+        private System.Windows.Forms.DataGridView dgvChiTietBill;
+        private System.Windows.Forms.GroupBox groupBoxTongTien;
+        private System.Windows.Forms.Label lblTongTienValue;
+        private System.Windows.Forms.Label lblVATValue;
+        private System.Windows.Forms.Label lblTongThanhToanValue;
+        private System.Windows.Forms.Label lblTongTien;
+        private System.Windows.Forms.Label lblVAT;
+        private System.Windows.Forms.Label lblTongThanhToan;
+        private System.Windows.Forms.RadioButton radioTienMat;
+        private System.Windows.Forms.RadioButton radioChuyenKhoan;
+        private System.Windows.Forms.Label lblHinhThucTT;
+    }
+}

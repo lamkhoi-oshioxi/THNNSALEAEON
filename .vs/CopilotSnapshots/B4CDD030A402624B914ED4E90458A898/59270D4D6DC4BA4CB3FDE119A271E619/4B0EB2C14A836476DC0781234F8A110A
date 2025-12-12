@@ -1,0 +1,207 @@
+﻿# HƯỚNG DẪN SỬ DỤNG FORM FR7BILL - PHIẾU TÍNH TIỀN
+
+## ✅ HOÀN THÀNH
+
+Tôi đã hoàn thiện form **Fr7BILL** với đầy đủ các chức năng theo yêu cầu:
+
+---
+
+## 🎯 CÁC CHỨC NĂNG ĐÃ THỰC HIỆN
+
+### 1. **Quản lý Khách hàng**
+- ✅ Tìm kiếm khách hàng theo: Mã KH / Tên / Địa chỉ / SĐT
+- ✅ Thêm mới khách hàng nếu chưa có trong hệ thống
+- ✅ Hiển thị danh sách khách hàng tìm thấy
+- ✅ Chọn khách hàng từ danh sách
+
+### 2. **Chọn Nhân viên**
+- ✅ ComboBox hiển thị danh sách nhân viên
+- ✅ Chọn nhân viên bán hàng
+- ✅ Tự động sinh mã Bill theo format: `MAKH + YYMMDDHHMMSS`
+
+### 3. **Nhập Sản phẩm vào Bill** ⭐
+- ✅ **Quét mã sản phẩm** (nhập mã và Enter)
+- ✅ Nhập số lượng
+- ✅ Chọn chương trình giảm giá (ComboBox load từ bảng GIAMGIA)
+- ✅ Tự động tính thành tiền sau giảm giá
+- ✅ Hiển thị danh sách sản phẩm trong DataGridView với các cột:
+  - Mã SP
+  - Tên SP
+  - Số lượng
+  - Đơn giá
+  - Mã giảm giá
+  - % Giảm giá
+  - Thành tiền
+- ✅ Chức năng **XÓA sản phẩm** khỏi bill
+
+### 4. **Tính toán tự động** 💰
+- ✅ Tính tổng tiền (chưa VAT)
+- ✅ Tính VAT 10%
+- ✅ Tính tổng thanh toán (Tổng tiền + VAT)
+- ✅ Hiển thị số tiền định dạng VNĐ
+
+### 5. **Hình thức thanh toán**
+- ✅ RadioButton: **Tiền mặt** / **Chuyển khoản**
+- ✅ Tự động gán hình thức thanh toán theo loại bill:
+  - Bán lẻ → Tiền mặt (TK 111)
+  - Đơn vị → Chuyển khoản (TK 112)
+
+### 6. **Lưu Bill và Hạch toán** 📊
+- ✅ Lưu thông tin bill vào bảng `DMBILL`
+- ✅ Lưu chi tiết sản phẩm vào bảng `CHITIETBILL`
+- ✅ **Tự động ghi bút toán kế toán**:
+  - Thêm chứng từ vào bảng `CHUNGTU`
+  - Ghi chi tiết bút toán vào bảng `BUTTOAN`:
+    - **Bút toán 1**: Nợ TK 111/112, Có TK 511 (Doanh thu bán hàng)
+    - **Bút toán 2**: Nợ TK 111/112, Có TK 33311 (VAT đầu ra 10%)
+
+### 7. **Các chức năng khác**
+- ✅ Lập lại phiếu mới
+- ✅ Đóng form
+- ✅ Thoát chương trình
+
+---
+
+## 📋 HƯỚNG DẪN SỬ DỤNG
+
+### Bước 1: Tìm/Thêm Khách hàng
+1. Nhập thông tin khách hàng vào ô **"Nhập mã số / họ tên / địa chỉ / sdt khách hàng"**
+2. Click nút **"TÌM"**
+3. Nếu tìm thấy → Click vào dòng khách hàng trong DataGridView
+4. Nếu chưa có → Click **"THÊM KH MỚI"** → Nhập thông tin → Click **"LƯU KH MỚI"**
+5. Click **"CHỌN KH"** để xác nhận
+
+### Bước 2: Chọn Nhân viên
+1. Chọn nhân viên từ ComboBox
+2. Click nút **"CHỌN"**
+3. Hệ thống tự động:
+   - Sinh mã Bill
+   - Hiển thị ngày lập
+   - Hiển thị checkbox loại Bill (Bán lẻ/Đơn vị)
+   - Hiển thị form nhập sản phẩm
+
+### Bước 3: Nhập Sản phẩm
+1. **Nhập mã sản phẩm** (hoặc quét mã barcode)
+2. Nhấn **Enter** hoặc click **"THÊM SP"**
+3. Sản phẩm sẽ được thêm vào danh sách
+4. Có thể:
+   - Thay đổi số lượng trước khi thêm
+   - Chọn chương trình giảm giá
+   - Xóa sản phẩm bằng cách chọn dòng và click **"XÓA SP"**
+
+### Bước 4: Chọn Hình thức Thanh toán
+- Chọn **RadioButton**: Tiền mặt / Chuyển khoản
+- Hệ thống tự động cập nhật tài khoản kế toán tương ứng
+
+### Bước 5: Lưu Bill
+1. Kiểm tra lại thông tin
+2. Click nút **"Lập phiếu"**
+3. Hệ thống sẽ:
+   - Lưu bill vào database
+   - Lưu chi tiết sản phẩm
+   - **Tự động ghi bút toán kế toán**
+   - Thông báo **"ĐÃ LƯU BILL THÀNH CÔNG!"**
+
+### Bước 6: Lập Bill tiếp theo
+- Click **"Lập Lại"** để reset form và lập bill mới
+
+---
+
+##  🗄️ CẤU TRÚC DATABASE
+
+### Bảng sử dụng:
+1. **KHACHHANG** - Thông tin khách hàng
+2. **NHANVIEN_** - Thông tin nhân viên
+3. **SANPHAM** - Danh mục sản phẩm
+4. **GIAMGIA** - Chương trình giảm giá
+5. **DMBILL** - Thông tin bill chính
+6. **CHITIETBILL** - Chi tiết sản phẩm trong bill
+7. **CHUNGTU** - Bút toán kế toán
+
+### Hạch toán tự động:
+#### Thanh toán bằng **Tiền mặt**:
+- Nợ TK 111 (Tiền mặt) / Có TK 511 (Doanh thu)
+- Nợ TK 111 (Tiền mặt) / Có TK 33311 (VAT đầu ra)
+
+#### Thanh toán bằng **Chuyển khoản**:
+- Nợ TK 112 (Tiền gửi ngân hàng) / Có TK 511 (Doanh thu)
+- Nợ TK 112 (Tiền gửi ngân hàng) / Có TK 33311 (VAT đầu ra)
+
+---
+
+## 🎨 GIAO DIỆN
+
+Form được chia thành 4 phần chính:
+
+1. **THÔNG TIN KHÁCH HÀNG** (Trên cùng)
+   - Ô tìm kiếm
+   - DataGridView danh sách khách hàng
+   - Form nhập khách hàng mới
+
+2. **THÔNG TIN NHÂN VIÊN VÀ BILL** (Giữa)
+   - ComboBox chọn nhân viên
+   - Mã Bill (tự động)
+   - Ngày lập (tự động)
+   - Loại Bill (Bán lẻ/Đơn vị)
+
+3. **NHẬP SẢN PHẨM** (Dưới)
+   - TextBox: Mã SP, Số lượng
+   - ComboBox: Chương trình giảm giá
+   - Button: THÊM SP, XÓA SP
+   - DataGridView: Danh sách sản phẩm trong bill
+
+4. **THANH TOÁN** (Phải dưới cùng)
+   - RadioButton: Hình thức thanh toán
+   - Label hiển thị: Tổng tiền, VAT, Tổng thanh toán
+
+---
+
+## 🔧 MÃ NGUỒN CHỦ YẾU
+
+### File: **Fr7BILL.cs**
+- `btnThemSP_Click()` - Thêm sản phẩm vào bill
+- `btnXoaSP_Click()` - Xóa sản phẩm khỏi bill
+- `CapNhatTongTien()` - Cập nhật tổng tiền
+- `LuuBillVaChiTiet()` - Lưu bill vào database
+- `GhiButToanKeToan()` - Ghi bút toán kế toán tự động
+- `TinhTongBill()` - Tính tổng tiền bill
+- `LoadDanhSachGiamGia()` - Load danh sách giảm giá
+
+### File: **Fr7BILL.Designer.cs**
+- Định nghĩa toàn bộ giao diện
+- Khai báo các control
+- Thiết lập layout
+
+---
+
+## 💡 LƯU Ý
+
+1. **Quét mã sản phẩm**: Chỉ cần nhập mã và nhấn **Enter** (không cần click nút)
+2. **Giảm giá**: Được load tự động từ bảng GIAMGIA trong database
+3. **VAT**: Cố định 10% cho tất cả sản phẩm
+4. **Mã Bill**: Được tạo tự động theo format: `MAKH + YYMMDDHHMMSS`
+5. **Hạch toán**: Được thực hiện tự động khi lưu bill
+6. **Transaction**: Sử dụng transaction để đảm bảo toàn vẹn dữ liệu
+
+---
+
+## ✨ CẢI TIẾN CÓ THỂ BỔ SUNG
+
+1. **In Bill**: Thêm chức năng in phiếu tính tiền
+2. **Xuất Excel**: Xuất báo cáo bán hàng ra Excel
+3. **Tìm kiếm Bill**: Tìm và xem lại các bill đã lập
+4. **Hủy Bill**: Chức năng hủy bill đã lập
+5. **Báo cáo**: Thống kê doanh thu theo ngày/tháng/năm
+6. **Barcode Scanner**: Tích hợp máy quét mã vạch
+
+---
+
+## 📞 HỖ TRỢ
+
+Nếu có thắc mắc hoặc cần hỗ trợ thêm, hãy liên hệ!
+
+---
+
+**Phát triển bởi**: GitHub Copilot  
+**Ngày**: 2025  
+**Version**: 1.0

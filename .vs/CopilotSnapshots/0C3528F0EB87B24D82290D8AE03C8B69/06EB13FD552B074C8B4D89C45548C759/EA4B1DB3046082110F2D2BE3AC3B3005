@@ -1,0 +1,265 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class F11Timphieuthcs : Form
+    {
+        string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        public F11Timphieuthcs()
+        {
+            InitializeComponent();
+        }
+
+
+        private void F11Timphieuthcs_Load(object sender, EventArgs e)
+        {
+            // TODO: This line of code loads data into the 'tHNNSALEAEONDSloaiCT1.LOAICT' table. You can move, or remove it, as needed.
+            this.lOAICTTableAdapter1.Fill(this.tHNNSALEAEONDSloaiCT1.LOAICT);
+            comboboxloaipn_SelectedIndexChanged(sender, e);
+        }
+        private void comboboxloaipn_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // TODO: This line of code loads data into the 'tHNNSALEAEONDSCTTIM.CHUNGTU' table. You can move, or remove it, as needed.
+            this.cHUNGTUTableAdapter.Fill(this.tHNNSALEAEONDSCTTIM.CHUNGTU, comboboxloaipn.SelectedValue.ToString());
+
+        }
+
+        private void txttimkiemct_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btntimpn_Click(object sender, EventArgs e)
+        {
+            string searchValue = txttimpn.Text.Trim(); // Lấy dữ liệu nhập vào
+
+            if (string.IsNullOrEmpty(searchValue))
+            {
+                MessageBox.Show("Vui lòng nhập mã chứng từ hoặc số chứng từ!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string query = "SELECT MACT, MALOAICT, NGAYCT, SOCT, DIENGIAI FROM CHUNGTU WHERE MACT = @search OR SOCT = @search";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@search", searchValue);
+
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+
+                        dgvChungTutim.DataSource = dt;
+
+                        if (dt.Rows.Count == 0)
+                        {
+                            MessageBox.Show("Không tìm thấy phiếu nhập!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
+                        else
+                        {
+                            // Nếu tìm thấy, cập nhật vào các ô nhập liệu
+                            DataRow row = dt.Rows[0];
+
+                            txtmasopn.Text = row["MACT"].ToString();
+                            comboboxloaipn.SelectedValue = row["MALOAICT"].ToString();
+                            dateTimengaynhap.Value = Convert.ToDateTime(row["NGAYCT"]);
+                            txtsopn.Text = row["SOCT"].ToString();
+                            txtdiengiai.Text = row["DIENGIAI"].ToString();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi tìm kiếm: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void btnhuytimpn_Click(object sender, EventArgs e)
+        {
+            txttimpn.Clear(); // Xóa nội dung ô tìm kiếm
+            LoadAllPhieuNhap(); // Hiển thị lại toàn bộ dữ liệu
+        }
+        private void LoadAllPhieuNhap()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string query = "SELECT MACT, MALOAICT, NGAYCT, SOCT, DIENGIAI FROM CHUNGTU";
+
+                    SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    dgvChungTutim.DataSource = dt;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        // Gọi hàm tải dữ liệu khi form mở
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            LoadAllPhieuNhap();
+        }
+
+        private void btnthempn_Click(object sender, EventArgs e)
+        {
+            //B1: ĐÓNG _ MỞ : ĐƯỢC PHÉP HAY KHÔNG ĐƯỢC THAY ĐỔI CÁC TEXTBOX THÔNG TIN MẶT HÀNG
+            txtmasopn.Enabled = !txtmasopn.Enabled;
+            txtsopn.Enabled = !txtsopn.Enabled;
+            txtdiengiai.Enabled = !txtdiengiai.Enabled;
+            dateTimengaynhap.Enabled = !dateTimengaynhap.Enabled;
+            comboboxloaipn.Enabled = !comboboxloaipn.Enabled;
+
+            //khóa các nút lệnh khác (ngoại trừ được Đóng form)
+            btnsuapn.Enabled = !btnsuapn.Enabled;
+            btnxoapn.Enabled = !btnxoapn.Enabled;
+            btnthoatnp.Enabled = !btnthoatnp.Enabled;
+            if (btnthempn.Text == "THÊM")//CHUẨN BỊ THÊM MH
+            {
+                txtmasopn.Text = "";
+                txtsopn.Text = "";
+                txtdiengiai.Text = "";
+                btnthempn.Text = "LƯU";
+                //đổi nhãn Thêm => Lưu (sau khi NSD đã nhập đủ các thông tin MH mới)
+            }
+            else //THÊM MH MỚI VÀO DATABASE VÀ HIỆN LÊN DATAGRIDVIEW
+            {//1. THÊM SP MỚI VÀO DB 
+                try
+                {//nếu NSD ko chọn hình thì biến toàn cục imagechoose = "" và có nghĩa là SP mới chưa có hình ảnh & ComboBox...ValueMenber = msnhom
+                    cHUNGTUTableAdapter.Insert(txtmasopn.Text.Trim(), comboboxloaipn.SelectedValue.ToString(), DateTime.Parse(dateTimengaynhap.Text), txtsopn.Text.Trim(), txtdiengiai.Text);
+                    MessageBox.Show("THÊM XONG PHIẾU NHẬP KHO, XEM ĐI");
+                }
+                catch (System.Exception ex) { MessageBox.Show("CÓ LỖI KHI THÊM PHIẾU NHẬP KHO MỚI " + ex.Message); }
+
+                //2. TẢI LẠI DL SAU KHI THÊM SP MỚI TỪ DB LÊN DATAGRIDWIEW ĐỂ NSD BIẾT KQ 
+                // TODO: This line of code loads data into the 'tHNNSALEAEONDSCTTIM.CHUNGTU' table. You can move, or remove it, as needed.
+                this.cHUNGTUTableAdapter.Fill(this.tHNNSALEAEONDSCTTIM.CHUNGTU, comboboxloaipn.SelectedValue.ToString());
+
+                //3. THAY ĐỔI TRANG THÁI THÊM SP MỚI
+                //pictureBoxHinh.Click -= pictureBoxHinh_Click;//KHÔNG CHO NSD click vào PictureBoX hình (Xóa Event Click của PictureBox Hình)
+                // pictureBoxHinh.ImageLocation = ""; //GỠ BỎ hình ảnh thông báo chọn hình
+                btnthempn.Text = "THÊM";//đổi nhãn trả lại Lưu => Thêm (thêm thêm mới MH khác)
+            }
+        }
+
+        private void btnsuapn_Click(object sender, EventArgs e)
+        {
+            //B1: ĐÓNG _ MỞ : ĐƯỢC PHÉP HAY KHÔNG ĐƯỢC THAY ĐỔI CÁC TEXTBOX THÔNG TIN MẶT HÀNG
+            txtmasopn.Enabled = !txtmasopn.Enabled;
+            txtsopn.Enabled = !txtsopn.Enabled;
+            txtdiengiai.Enabled = !txtdiengiai.Enabled;
+            dateTimengaynhap.Enabled = !dateTimengaynhap.Enabled;
+            comboboxloaipn.Enabled = !comboboxloaipn.Enabled;
+
+            //khóa các nút lệnh khác (ngoại trừ được Đóng form)
+            btnthempn.Enabled = !btnsuapn.Enabled;
+            btnxoapn.Enabled = !btnxoapn.Enabled;
+            btnthoatnp.Enabled = !btnthoatnp.Enabled;
+            if (btnsuapn.Text == "SỬA")//CHUẨN BỊ THÊM MH
+            {
+
+                MessageBox.Show("Quý vị SỬA trong các ô Text bên phải");
+
+                btnsuapn.Text = "Lưu";
+            }
+            else //LƯU SAU KHI SỬA XONG
+            {
+                try
+                { //B3: lưu DB
+                    cHUNGTUTableAdapter.Update(comboboxloaipn.SelectedValue.ToString(), dateTimengaynhap.Text, txtsopn.Text, txtdiengiai.Text, txtmasopn.Text.Trim());
+                    MessageBox.Show("Sửa xong rồi, xem đi !");
+                }
+                catch (System.Exception ex) { MessageBox.Show("Có lỗi sửa chữa phiếu nhập kho" + ex.Message); }
+                //B4: ĐỔI NHÃN 
+                btnsuapn.Text = "SỬA";
+
+                // TODO: This line of code loads data into the 'tHNNSALEAEONDSCTTIM.CHUNGTU' table. You can move, or remove it, as needed.
+                this.cHUNGTUTableAdapter.Fill(this.tHNNSALEAEONDSCTTIM.CHUNGTU, comboboxloaipn.SelectedValue.ToString());
+
+
+            }//private void btnSua_Click(object sender, EventArgs e)
+
+        }
+
+        private void dgvChungTutim_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (dgvChungTutim.SelectedRows.Count > 0)
+            {
+                DataGridViewRow row = dgvChungTutim.SelectedRows[0];
+
+                txtmasopn.Text = row.Cells["MACT"].Value.ToString();
+                comboboxloaipn.SelectedValue = row.Cells["MALOAICT"].Value.ToString();
+                dateTimengaynhap.Value = Convert.ToDateTime(row.Cells["NGAYCT"].Value);
+                 txtsopn.Text = row.Cells["SOCT"].Value.ToString();
+            }
+        }
+
+        private void btnxoapn_Click(object sender, EventArgs e)
+        {
+            //B1: Hỏi xác nhận 
+            DialogResult ch = MessageBox.Show("Thiệt xóa phiếu nhập có mã " + txtmasopn.Text.Trim() + " không(Y / N) ? ", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            //B2: XÓA
+            if (ch == DialogResult.Yes)
+            {
+                try
+                {
+                    cHUNGTUTableAdapter.Delete(txtmasopn.Text.Trim());
+                    MessageBox.Show("Xóa xong rồi, xem đi !");
+                }
+                catch (System.Exception ex) { MessageBox.Show("Có lỗi khi XÓA phiếu nhập kho"); }
+            }
+
+            //2. TẢI LẠI DL SAU KHI THÊM SP MỚI TỪ DB LÊN DATAGRIDWIEW ĐỂ NSD BIẾT KQ 
+            comboboxloaipn_SelectedIndexChanged(sender, e);
+        }
+
+        private void label7_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btndongpn_Click(object sender, EventArgs e)
+        {
+            DialogResult chon = MessageBox.Show("Đóng màn hình nhé (Yes/No)?", "Xác nhận",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);//Hỏi xác nhận
+            if (chon == DialogResult.Yes) //NSD đã chọn Yes
+            {
+                this.Close(); //Đóng Form này
+            }
+        }
+
+        private void btnthoatnp_Click(object sender, EventArgs e)
+        {
+            DialogResult chon = MessageBox.Show("Thoát toàn bộ chương trình (Yes/No)?", "Xác nhận",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);//Hỏi xác nhận
+            if (chon == DialogResult.Yes) //NSD đã chọn Yes
+            {
+                Application.Exit(); //Thoát toàn bộ chương trính
+            }
+        }
+    }
+} 
+

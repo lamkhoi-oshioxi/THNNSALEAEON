@@ -1,0 +1,250 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Form S? Qu? Ti?n M?t
+    /// Hi?n th? t?t c? các giao d?ch thu chi ti?n m?t (t?ng h?p t? các bút toán)
+    /// </summary>
+    public partial class FrSoQuyTienMat : Form
+    {
+        private const string CONNECTION_STRING = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+        private DataTable dtSoQuy = new DataTable();
+        
+        public FrSoQuyTienMat()
+        {
+            InitializeComponent();
+        }
+
+        private void FrSoQuyTienMat_Load(object sender, EventArgs e)
+        {
+            dtpTuNgay.Value = DateTime.Today.AddMonths(-1);
+            dtpDenNgay.Value = DateTime.Today;
+            LoadSoQuyTienMat();
+        }
+
+        /// <summary>
+        /// Load S? Qu? Ti?n M?t
+        /// L?y t?t c? các bút toán có TK N? ho?c TK Có b?t ??u b?ng "1" (Tài s?n - Ti?n m?t)
+        /// </summary>
+        private void LoadSoQuyTienMat()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    // Query l?y các giao d?ch thu chi ti?n m?t
+                    string sql = @"
+                        SELECT 
+                            ROW_NUMBER() OVER (ORDER BY CT.NGAYCT, B.MABT) AS [STT],
+                            CT.NGAYCT AS [Ngày],
+                            CT.SOCT AS [S? ch?ng t?],
+                            CT.MALOAICT AS [Lo?i CT],
+                            B.NOIDUNG AS [Di?n gi?i],
+                            -- Thu ti?n (TK N? b?t ??u = 1 = t?ng ti?n m?t)
+                            CASE 
+                                WHEN B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1' THEN B.SOTIEN 
+                                ELSE 0 
+                            END AS [Thu (N? 111)],
+                            -- Chi ti?n (TK Có b?t ??u = 1 = gi?m ti?n m?t)  
+                            CASE 
+                                WHEN B.TKCO01 = '1' AND B.TKCO02 = '1' AND B.TKCO03 = '1' THEN B.SOTIEN 
+                                ELSE 0 
+                            END AS [Chi (Có 111)],
+                            -- Tài kho?n ??i ?ng
+                            CASE 
+                                WHEN B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1' 
+                                THEN B.TKCO01 + B.TKCO02 + B.TKCO03
+                                ELSE B.TKNO01 + B.TKNO02 + B.TKNO03
+                            END AS [TK ??i ?ng],
+                            B.MACT AS [Mã ch?ng t?]
+                        FROM BUTTOAN B
+                        INNER JOIN CHUNGTU CT ON B.MACT = CT.MACT
+                        WHERE 
+                            (
+                                (B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1') OR 
+                                (B.TKCO01 = '1' AND B.TKCO02 = '1' AND B.TKCO03 = '1')
+                            )
+                            AND CT.NGAYCT BETWEEN @TuNgay AND @DenNgay
+                        ORDER BY CT.NGAYCT, B.MABT";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtSoQuy.Clear();
+                    da.Fill(dtSoQuy);
+
+                    // Thêm c?t T?n qu?
+                    if (!dtSoQuy.Columns.Contains("T?n qu?"))
+                    {
+                        dtSoQuy.Columns.Add("T?n qu?", typeof(double));
+                    }
+
+                    // Tính s? d? ??u k?
+                    double soDuDauKy = TinhSoDuDauKy();
+                    double tonQuy = soDuDauKy;
+
+                    // Tính t?n qu? cho t?ng dòng
+                    foreach (DataRow row in dtSoQuy.Rows)
+                    {
+                        double thu = Convert.ToDouble(row["Thu (N? 111)"]);
+                        double chi = Convert.ToDouble(row["Chi (Có 111)"]);
+                        tonQuy = tonQuy + thu - chi;
+                        row["T?n qu?"] = tonQuy;
+                    }
+
+                    dgvSoQuy.DataSource = dtSoQuy;
+
+                    // Format các c?t ti?n
+                    if (dgvSoQuy.Columns["Thu (N? 111)"] != null)
+                        dgvSoQuy.Columns["Thu (N? 111)"].DefaultCellStyle.Format = "N0";
+                    if (dgvSoQuy.Columns["Chi (Có 111)"] != null)
+                        dgvSoQuy.Columns["Chi (Có 111)"].DefaultCellStyle.Format = "N0";
+                    if (dgvSoQuy.Columns["T?n qu?"] != null)
+                        dgvSoQuy.Columns["T?n qu?"].DefaultCellStyle.Format = "N0";
+
+                    // Tính t?ng
+                    CapNhatTongTien(soDuDauKy);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi t?i S? Qu?: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Tính s? d? ??u k? (t?ng Thu - Chi tr??c ngày b?t ??u)
+        /// </summary>
+        private double TinhSoDuDauKy()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            ISNULL(SUM(CASE 
+                                WHEN B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1' THEN B.SOTIEN 
+                                ELSE 0 
+                            END), 0) AS TongThu,
+                            ISNULL(SUM(CASE 
+                                WHEN B.TKCO01 = '1' AND B.TKCO02 = '1' AND B.TKCO03 = '1' THEN B.SOTIEN 
+                                ELSE 0 
+                            END), 0) AS TongChi
+                        FROM BUTTOAN B
+                        INNER JOIN CHUNGTU CT ON B.MACT = CT.MACT
+                        WHERE 
+                            (
+                                (B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1') OR 
+                                (B.TKCO01 = '1' AND B.TKCO02 = '1' AND B.TKCO03 = '1')
+                            )
+                            AND CT.NGAYCT < @TuNgay";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        double tongThu = Convert.ToDouble(reader["TongThu"]);
+                        double tongChi = Convert.ToDouble(reader["TongChi"]);
+                        return tongThu - tongChi;
+                    }
+                    return 0;
+                }
+                catch
+                {
+                    return 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// C?p nh?t t?ng ti?n
+        /// </summary>
+        private void CapNhatTongTien(double soDuDauKy)
+        {
+            double tongThu = 0;
+            double tongChi = 0;
+
+            foreach (DataRow row in dtSoQuy.Rows)
+            {
+                tongThu += Convert.ToDouble(row["Thu (N? 111)"]);
+                tongChi += Convert.ToDouble(row["Chi (Có 111)"]);
+            }
+
+            double tonCuoi = soDuDauKy + tongThu - tongChi;
+
+            lblSoDuDauKyValue.Text = soDuDauKy.ToString("N0") + " VN?";
+            lblTongThuValue.Text = tongThu.ToString("N0") + " VN?";
+            lblTongChiValue.Text = tongChi.ToString("N0") + " VN?";
+            lblTonCuoiValue.Text = tonCuoi.ToString("N0") + " VN?";
+            lblSoGiaoDichValue.Text = dtSoQuy.Rows.Count.ToString() + " giao d?ch";
+        }
+
+        /// <summary>
+        /// Tìm ki?m theo ngày
+        /// </summary>
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            LoadSoQuyTienMat();
+        }
+
+        /// <summary>
+        /// Làm m?i
+        /// </summary>
+        private void btnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadSoQuyTienMat();
+        }
+
+        /// <summary>
+        /// Xu?t Excel
+        /// </summary>
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            if (dtSoQuy.Rows.Count == 0)
+            {
+                MessageBox.Show("Không có d? li?u ?? xu?t!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            SaveFileDialog saveDialog = new SaveFileDialog();
+            saveDialog.Filter = "Excel files (*.xlsx)|*.xlsx";
+            saveDialog.FileName = $"SoQuyTienMat_{DateTime.Now:yyyyMMdd}.xlsx";
+
+            if (saveDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    // S? d?ng th? vi?n EPPlus ho?c ClosedXML ?? xu?t Excel
+                    // ?ây là placeholder, c?n cài ??t package t??ng ?ng
+                    MessageBox.Show("Ch?c n?ng xu?t Excel ?ang ???c phát tri?n.\n" +
+                        "Vui lòng cài ??t package EPPlus ho?c ClosedXML ?? s? d?ng.", 
+                        "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi xu?t Excel: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// ?óng form
+        /// </summary>
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

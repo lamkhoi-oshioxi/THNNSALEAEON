@@ -1,0 +1,297 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using THNNSALEAEON.THNNSALEAEONDSSanPhamTableAdapters;
+
+namespace THNNSALEAEON
+{
+
+    public partial class Fr10PHIEUTRAHANG : Form
+    {
+
+        string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        public Fr10PHIEUTRAHANG()
+        {
+            InitializeComponent();
+        }
+        private void TaiChungTu(string MS)
+        {
+            try
+            {
+                // TODO: Load data into DataGridView with MACT and SOCT
+                this.cHUNGTUTableAdapter.Fill(this.tHNNSALEAEONDSCTU.CHUNGTU, MS);
+            }
+            catch (Exception) { }
+
+
+        }
+
+
+        private void Fr10PHIEUTRAHANG_Load(object sender, EventArgs e)
+        {
+            // TODO: This line of code loads data into the 'tHNNSALEAEONDSLoaiCT.LOAICT' table. You can move, or remove it, as needed.
+            this.lOAICTTableAdapter.Fill(this.tHNNSALEAEONDSLoaiCT.LOAICT);
+            comboBoxmaloaict_SelectedIndexChanged(sender, e);
+        }
+        private void comboBoxmaloaict_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // TODO: This line of code loads data into the 'tHNNSALEAEONDSCTU.CHUNGTU' table. You can move, or remove it, as needed.
+            this.cHUNGTUTableAdapter.Fill(this.tHNNSALEAEONDSCTU.CHUNGTU, comboBoxmaloaict.SelectedValue.ToString());
+
+        }
+
+        /// <summary>
+        /// THỦ TỤC THÊM 
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            //B1: ĐÓNG _ MỞ : ĐƯỢC PHÉP HAY KHÔNG ĐƯỢC THAY ĐỔI CÁC TEXTBOX THÔNG TIN MẶT HÀNG
+            txtmasoCT.Enabled = !txtmasoCT.Enabled;
+            txtsoct.Enabled = !txtsoct.Enabled;
+            txtDienGiai.Enabled = !txtDienGiai.Enabled;
+            dtimeNgayCT.Enabled = !dtimeNgayCT.Enabled;
+            comboBoxmaloaict.Enabled = !comboBoxmaloaict.Enabled;
+
+            //khóa các nút lệnh khác (ngoại trừ được Đóng form)
+            btnSave.Enabled = !btnSave.Enabled;
+            btndelete.Enabled = !btndelete.Enabled;
+            btnthoatct.Enabled = !btnthoatct.Enabled;
+            if (btnAdd.Text == "THÊM")//CHUẨN BỊ THÊM MH
+            {
+                txtmasoCT.Text = "";
+                txtsoct.Text = "";
+                txtDienGiai.Text = "";
+                btnAdd.Text = "LƯU";
+                //đổi nhãn Thêm => Lưu (sau khi NSD đã nhập đủ các thông tin MH mới)
+            }
+            else //THÊM MH MỚI VÀO DATABASE VÀ HIỆN LÊN DATAGRIDVIEW
+            {//1. THÊM SP MỚI VÀO DB 
+                try
+                {//nếu NSD ko chọn hình thì biến toàn cục imagechoose = "" và có nghĩa là SP mới chưa có hình ảnh & ComboBox...ValueMenber = msnhom
+                    cHUNGTUTableAdapter.Insert(txtmasoCT.Text.Trim(), comboBoxmaloaict.SelectedValue.ToString(), DateTime.Parse(dtimeNgayCT.Text), txtsoct.Text.Trim(), txtDienGiai.Text);
+                    MessageBox.Show("THÊM XONG BÚT TOÁN, XEM ĐI");
+                }
+                catch (System.Exception ex) { MessageBox.Show("CÓ LỖI KHI THÊM BÚT TOÁN  MỚI " + ex.Message); }
+
+                //2. TẢI LẠI DL SAU KHI THÊM SP MỚI TỪ DB LÊN DATAGRIDWIEW ĐỂ NSD BIẾT KQ 
+                comboBoxmaloaict_SelectedIndexChanged(sender, e);
+
+                //3. THAY ĐỔI TRANG THÁI THÊM SP MỚI
+                //pictureBoxHinh.Click -= pictureBoxHinh_Click;//KHÔNG CHO NSD click vào PictureBoX hình (Xóa Event Click của PictureBox Hình)
+                // pictureBoxHinh.ImageLocation = ""; //GỠ BỎ hình ảnh thông báo chọn hình
+                btnAdd.Text = "THÊM";//đổi nhãn trả lại Lưu => Thêm (thêm thêm mới MH khác)
+            }
+        }
+        /// <summary>
+        ///  XÓA PHIẾU TRẢ HÀNG
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btndelete_Click(object sender, EventArgs e)
+        {
+            //B1: Hỏi xác nhận 
+            DialogResult ch = MessageBox.Show("Thiệt xóa sản phẩm có mã " + txtmasoCT.Text.Trim() + " không(Y / N) ? ", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            //B2: XÓA
+            if (ch == DialogResult.Yes)
+            {
+                try
+                {
+                    cHUNGTUTableAdapter.Delete(txtmasoCT.Text.Trim());
+                    MessageBox.Show("Xóa xong rồi, xem đi !");
+                }
+                catch (System.Exception ex) { MessageBox.Show("Có lỗi khi XÓA phiếu trả hàng"); }
+            }
+
+            //2. TẢI LẠI DL SAU KHI THÊM SP MỚI TỪ DB LÊN DATAGRIDWIEW ĐỂ NSD BIẾT KQ 
+            comboBoxmaloaict_SelectedIndexChanged(sender, e);
+        }
+        /// <summary>
+        ///  THỦ TỤC SỬA
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+
+            //B1: ĐÓNG _ MỞ : ĐƯỢC PHÉP HAY KHÔNG ĐƯỢC THAY ĐỔI CÁC TEXTBOX THÔNG TIN MẶT HÀNG
+            txtmasoCT.Enabled = !txtmasoCT.Enabled;
+            txtsoct.Enabled = !txtsoct.Enabled;
+            txtDienGiai.Enabled = !txtDienGiai.Enabled;
+            dtimeNgayCT.Enabled = !dtimeNgayCT.Enabled;
+            comboBoxmaloaict.Enabled = !comboBoxmaloaict.Enabled;
+
+            //khóa các nút lệnh khác (ngoại trừ được Đóng form)
+            btnAdd.Enabled = !btnSave.Enabled;
+            btndelete.Enabled = !btndelete.Enabled;
+            btnthoatct.Enabled = !btnthoatct.Enabled;
+            if (btnSave.Text == "SỬA")//CHUẨN BỊ THÊM MH
+            {
+
+                MessageBox.Show("Quý vị SỬA trong các ô Text bên phải");
+
+                btnSave.Text = "Lưu";
+            }
+            else //LƯU SAU KHI SỬA XONG
+            {
+                try
+                { //B3: lưu DB
+                    cHUNGTUTableAdapter.Update(dtimeNgayCT.Text, txtsoct.Text, txtDienGiai.Text, comboBoxmaloaict.SelectedValue.ToString(), txtmasoCT.Text.Trim());
+                    MessageBox.Show("Sửa xong rồi, xem đi !");
+                }
+                catch (System.Exception ex) { MessageBox.Show("Có lỗi sửa chữa phiếu trả hàng" + ex.Message); }
+                //B4: ĐỔI NHÃN 
+                btnSave.Text = "SỬA";
+
+
+
+                //2. TẢI LẠI DL SAU KHI THÊM SP MỚI TỪ DB LÊN DATAGRIDWIEW ĐỂ NSD BIẾT KQ 
+                comboBoxmaloaict_SelectedIndexChanged(sender, e);
+            }//private void btnSua_Click(object sender, EventArgs e)
+        }
+
+
+
+
+        private void txtDienGiai_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btntimpth_Click(object sender, EventArgs e)
+        {
+            string searchValue = txttimkiempth.Text.Trim(); // Lấy dữ liệu nhập vào
+
+            if (string.IsNullOrEmpty(searchValue))
+            {
+                MessageBox.Show("Vui lòng nhập mã phiếu trả hàng  hoặc số phiếu trả hàng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string query = "SELECT MACT, MALOAICT, NGAYCT, SOCT, DIENGIAI FROM CHUNGTU WHERE MACT = @search OR SOCT = @search";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@search", searchValue);
+
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+
+                        dgvChungTu.DataSource = dt;
+
+                        if (dt.Rows.Count == 0)
+                        {
+                            MessageBox.Show("Không tìm thấy phiếu trả hàng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
+                        else
+                        {
+                            // Nếu tìm thấy, cập nhật vào các ô nhập liệu
+                            DataRow row = dt.Rows[0];
+
+                            txtmasoCT.Text = row["MACT"].ToString();
+                            comboBoxmaloaict.SelectedValue = row["MALOAICT"].ToString();
+                            dtimeNgayCT.Value = Convert.ToDateTime(row["NGAYCT"]);
+                            txtsoct.Text = row["SOCT"].ToString();
+                            txtDienGiai.Text = row["DIENGIAI"].ToString();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi tìm kiếm: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void btnhuypth_Click(object sender, EventArgs e)
+        {
+            txttimkiempth.Clear(); // Xóa nội dung ô tìm kiếm
+            LoadAllPhieuTrahang(); // Hiển thị lại toàn bộ dữ liệu
+            // Hiển thị lại toàn bộ dữ liệu
+        }
+        private void LoadAllPhieuTrahang()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string query = "SELECT MACT, MALOAICT, NGAYCT, SOCT, DIENGIAI FROM CHUNGTU";
+
+                    SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    dgvChungTu.DataSource = dt;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void dgvChungTu_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (dgvChungTu.SelectedRows.Count > 0)
+            {
+                DataGridViewRow row = dgvChungTu.SelectedRows[0];
+
+                txtmasoCT.Text = row.Cells["MACT"].Value.ToString();
+                comboBoxmaloaict.SelectedValue = row.Cells["MALOAICT"].Value.ToString();
+                dtimeNgayCT.Value = Convert.ToDateTime(row.Cells["NGAYCT"].Value);
+                txtsoct.Text = row.Cells["SOCT"].Value.ToString();
+            }
+        }
+
+        private void btnbaocao_Click(object sender, EventArgs e)
+        {
+            Formbaocao formbaocao = new Formbaocao();
+            formbaocao.ShowDialog();
+        }
+
+        private void btndongpth_Click(object sender, EventArgs e)
+        {
+            DialogResult chon = MessageBox.Show("Đóng màn hình nhé (Yes/No)?", "Xác nhận",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);//Hỏi xác nhận
+            if (chon == DialogResult.Yes) //NSD đã chọn Yes
+            {
+                this.Close(); //Đóng Form này
+            }
+        }
+
+        private void btnthoatct_Click(object sender, EventArgs e)
+        {
+            DialogResult chon = MessageBox.Show("Thoát toàn bộ chương trình (Yes/No)?", "Xác nhận",
+           MessageBoxButtons.YesNo, MessageBoxIcon.Question);//Hỏi xác nhận
+            if (chon == DialogResult.Yes) //NSD đã chọn Yes
+            {
+                Application.Exit(); //Thoát toàn bộ chương trính
+            }
+        }
+    } 
+
+
+
+
+
+
+
+
+}

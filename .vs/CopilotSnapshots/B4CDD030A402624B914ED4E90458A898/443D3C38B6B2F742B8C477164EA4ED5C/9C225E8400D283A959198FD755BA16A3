@@ -1,0 +1,388 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class Fr7BILL : Form
+    {
+        // Biến lưu trữ chi tiết bill
+        private DataTable dtChiTietBill = new DataTable();
+        private const double VAT_RATE = 0.10; // 10% VAT
+        private string hinhThucThanhToan = "Tiền mặt"; // Mặc định là tiền mặt
+
+        public Fr7BILL()
+        {
+            InitializeComponent();
+            KhoiTaoBangChiTiet();
+        }
+
+        /// <summary>
+        /// Khởi tạo bảng chi tiết bill
+        /// </summary>
+        private void KhoiTaoBangChiTiet()
+        {
+            dtChiTietBill.Columns.Add("MASP", typeof(string));
+            dtChiTietBill.Columns.Add("TENSP", typeof(string));
+            dtChiTietBill.Columns.Add("SOLUONG", typeof(double));
+            dtChiTietBill.Columns.Add("DONGIABAN", typeof(double));
+            dtChiTietBill.Columns.Add("MAGG", typeof(string));
+            dtChiTietBill.Columns.Add("PHANTRAMGIAM", typeof(double));
+            dtChiTietBill.Columns.Add("THANHTIEN", typeof(double));
+        }
+
+        private void TaiDS(string ms)
+        {
+            try
+            {
+                // TODO: This line of code loads data into the 'tHNNSALEAEONDsKH.KHACHHANG' table. You can move, or remove it, as needed.
+                this.kHACHHANGTableAdapter.Fill(this.tHNNSALEAEONDsKH.KHACHHANG,ms, ms, ms, ms);
+
+            }
+            catch (Exception) { }
+            if (dataGridViewKH.Rows.Count >1)//tìm thấy KH như vậy (nd NSD nhập txtTimKH): <2 là vì ->luôn có 1 "chờ" =>THÊM KH MỚI
+            {
+                dataGridViewKH.Visible = true; //Ẩn DS KH vì tìm thấy
+                btnTimKH.Text = "CHỌN KH";
+            }
+        }//taiDS 
+        static int pos = 0; // vị trí chọn kH 
+        private void dataGridViewKH_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            pos = e.RowIndex;//xác định vị trí KH được chọn trong DS tìm thấy (GridviewKH) 
+                             //MessageBox.Show(this.g208VXTSaleFHSDsKH.DMKH.Rows[pos][0].ToString());
+            txtmskh.Text = txtTimKH.Text = this.tHNNSALEAEONDsKH.KHACHHANG.Rows[pos][0].ToString();//gán mã KH đã chọn vào TxtMaKH; ....
+        }//private void gridviewKH_CellContentClick(object sender, DataGridViewCellEventArgs e)
+
+        /// <summary>
+        /// TÌM KHÁCH HÀNG
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void btnTimKH_Click(object sender, EventArgs e)
+        {
+            btnHuyTimKH.Visible = true;//cho phép hủy tìm lại (bất kỳ lúc nào) = tìm KH khác
+            if (btnTimKH.Text.Trim() == "TÌM")//[1] TÌM KHÁCH HÀNG // NHÃN PHẢI GIỐNG TÊN ĐĂT
+            {
+
+                TaiDS(txtTimKH.Text.Trim());
+                //try
+                //{
+                //  this.dMKHTableAdapter.Fill(this.g208VXTSaleFHSDsKH.DMKH, txtTimKH.Text.Trim(), txtTimKH.Text.Trim(),
+                //  txtTimKH.Text.Trim(), txtTimKH.Text.Trim());//tải Dữ liệu KH lên theo đk / Select...
+                //}
+                //catch (Exception ex) { }
+                if (dataGridViewKH.Rows.Count <2)//không tìm thấy KH như vậy (nd NSD nhập txtTimKH): <2 là vì ->luôn có 1 "chờ" =>THÊM KH MỚI
+                {
+                   dataGridViewKH.Visible = false; //Ẩn DS KH - vì ko tìm thấy
+                    btnTimKH.Text = "THÊM KH MỚI";
+                }
+                else//tìm thấy ít nhất 1 KH (có khả năng tìm được từ 2 KH trở lên)=> CHỌN KH
+                {
+                    dataGridViewKH.Visible = true;//hiện DS KH tìm thấy
+                    btnTimKH.Text = "CHỌN KH"; //được chọn = xử lý ở dưới [4] // sau khi tìm nhãn sẽ sang là chọn 
+                }
+                
+            }// chon khach hàng 
+            else if (btnTimKH.Text == "THÊM KH MỚI")//[2] NẾU CHƯA CÓ KH, THÌ THÊM KH MỚI
+            {
+                //2.1. Hiển thị các ô nhập thông tin KH mới
+                lbnewKH.Visible = true;
+                lbmskh.Visible = true;
+                lbtenkh.Visible = true;
+                lbdc.Visible = true;
+                lbsodt.Visible = true;
+                txtmskh.Visible = true;
+                txttenkh.Visible = true;
+                txtdc.Visible = true;
+                txtsodt.Visible = true;
+                //2.2. Xóa trống các ô textbox để chuẩn bị nhập KH mới
+                txtmskh.Text = txtTimKH.Text.Trim(); //lấy thông tin nhập trong TxtTimKH không tim thấy vào đây, NSD phải kiểm tra và nhập lại => //sau này nên cho thuộc tính này tự động (không để KH nhập).
+                // txtmskh.ToolTip = "KHÔNG ĐỂ TRỐNG MÃ KH, KHÔNG NHẬP TRÙNG";
+                txttenkh.Text = "";
+                txtdc.Text = "";
+                txtsodt.Text = "";
+                //2.3. Đổi nhãn nút lệnh: "Lưu thông tin KH"
+                btnTimKH.Text = "LƯU KH MỚI";
+            }// luu kh moi 
+            else if (btnTimKH.Text == "LƯU KH MỚI")//[3] LƯU THÔNG TIN KH MỚI VỪA NHẬP
+            {
+                   //3.1. Lưu thông tin KH mới đã nhập vào DB
+                try
+                {
+                    kHACHHANGTableAdapter.Insert(txtmskh.Text.Trim(), txttenkh.Text, txtdc.Text, txtsodt.Text.Trim(), null); //Thêm thông tin KH mớ vào DB
+                    MessageBox.Show("THÊM KH MỚI: OK");//thông báo thêm KH mới OK
+                    txtTimKH.Text = txtmskh.Text.Trim();//Gám mã số KH vừa nhập vào TxtTimKH mơi.
+                   
+                }catch (System.Exception ex) { MessageBox.Show("LỖI THÊM KH MỚI = " + ex.Message); }
+                //3.2. Tải KH vừa nhập mới lên
+                TaiDS(txtTimKH.Text.Trim());
+
+                //3.3. Ẩn các ô nhập thông tin KH mới
+                lbnewKH.Visible = false;
+                lbmskh.Visible = false;
+                lbtenkh.Visible = false;
+                lbdc.Visible = false;
+                lbsodt.Visible = false;
+                txtmskh.Visible = false;
+                txttenkh.Visible = false;
+                txtdc.Visible = false;
+                txtsodt.Visible = false;
+                 //3.4. đổi nhãn => Chọn KH
+                btnTimKH.Text = "CHỌN KH";//CÓ 2 tr. h CHỌN = khi tìm thấy KH [1] hoặc khi nhập mới KH, tại đây [3] = trong TaiDS() đã làm
+            }
+            else if (btnTimKH.Text == "CHỌN KH")//[4]CHỌN KH TRONG GRIDVIEW TÌM THẤY (TẠI VỊ TRÍ pos ĐÃ CHỌN TRÊN GIRDVIEW)
+            {
+                //4.1. Gán mã KH đang chọn vào Ô TextBox tìm (THỐNG NHẤT CHỌN 1 KH)
+                txtTimKH.Text = txtmskh.Text.Trim();//Gán MSKH mới OR KH đã chọn vào ô textbox "Tìm KH"
+                TaiDS(txtTimKH.Text.Trim()); //tải DL KH vừa chọn = đúng 1 KH (vì theo mskh)
+                                             //4.2. Không cho chọn lại
+                btnTimKH.Enabled = false;
+                txtTimKH.Enabled = false;
+                groupBoxDUOI.Visible = true;
+            }//btnTimKH.Text [1] [2] [3] [4]
+
+
+        }
+        
+        private void btnHuyTimKH_Click_1(object sender, EventArgs e)
+        {
+            //1. Cho "Tìm lại"
+            btnTimKH.Enabled = true;
+            txtTimKH.Enabled = true;
+            btnTimKH.Text = "TÌM";
+            //2. Ẩn các ô nhập thông tin KH mới
+            lbnewKH.Visible = false;
+            lbmskh.Visible = false;
+            lbtenkh.Visible = false;
+            lbdc.Visible = false;
+            lbsodt.Visible = false;
+            txtmskh.Visible = false;
+            txttenkh.Visible = false;
+            txtdc.Visible = false;
+            txtsodt.Visible = false;
+            //3. Xóa trống TextBox nhập thông tin tim, để nhập lại
+            txtTimKH.Text = "";
+            //4. Nạp lại (trống) GridView ds KH, tránh trường hợp trước đã tìm có ds KH
+            TaiDS(txtTimKH.Text.Trim()); //tải DL KH
+                                         //5. Ẩn chính nút "Hủy tìm KH" nó
+            btnHuyTimKH.Visible = false;
+            //6. Ân ds KH &
+            dataGridViewKH.Visible = false; //Ẩn DS KH - vì tìm lại
+                                            //7 Ẩn các ô nhập thông tin KH mới
+            lbnewKH.Visible = false;
+            lbmskh.Visible = false;
+            lbtenkh.Visible = false;
+            lbdc.Visible = false;
+            lbsodt.Visible = false;
+            txtmskh.Visible = false;
+            txttenkh.Visible = false;
+            txtdc.Visible = false;
+            txtsodt.Visible = false;
+            groupBoxDUOI.Visible = false;
+        }
+
+        private void Fr7BILL_Load(object sender, EventArgs e)
+        {
+            // TODO: This line of code loads data into the 'tHNNSALEAEONDSBILL.DMBILL' table. You can move, or remove it, as needed.
+            this.dMBILLTableAdapter.Fill(this.tHNNSALEAEONDSBILL.DMBILL);
+            // TODO: This line of code loads data into the 'tHNNSALEAEONDsNV.NHANVIEN_' table. You can move, or remove it, as needed.
+            this.nHANVIEN_TableAdapter.Fill(this.tHNNSALEAEONDsNV.NHANVIEN_);
+            comboBoxNV_SelectedIndexChanged(sender, e);
+            
+            // Khởi tạo DataGridView chi tiết bill
+            dgvChiTietBill.DataSource = dtChiTietBill;
+            
+            // Load danh sách giảm giá từ database
+            LoadDanhSachGiamGia();
+        }
+
+        /// <summary>
+        /// Load danh sách giảm giá vào ComboBox
+        /// </summary>
+        private void LoadDanhSachGiamGia()
+        {
+            string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = "SELECT MAGG, TENGG, PHANTRAMGIAM FROM GIAMGIA ORDER BY PHANTRAMGIAM";
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    
+                    cboGiamGia.DataSource = dt;
+                    cboGiamGia.DisplayMember = "TENGG";
+                    cboGiamGia.ValueMember = "MAGG";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi tải danh sách giảm giá: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Xử lý khi nhấn Enter trong ô Mã SP (quét mã)
+        /// </summary>
+        private void txtMaSP_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                btnThemSP_Click(sender, e);
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
+        }
+
+        /// <summary>
+        /// Thêm sản phẩm vào bill
+        /// </summary>
+        private void btnThemSP_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtMaSP.Text))
+            {
+                MessageBox.Show("Vui lòng nhập mã sản phẩm!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtMaSP.Focus();
+                return;
+            }
+
+            if (!double.TryParse(txtSoLuong.Text, out double soLuong) || soLuong <= 0)
+            {
+                MessageBox.Show("Số lượng không hợp lệ!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSoLuong.Focus();
+                return;
+            }
+
+            // Lấy thông tin sản phẩm từ database
+            string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = "SELECT MASP, TENSP, DONGIABAN FROM SANPHAM WHERE MASP = @MASP";
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@MASP", txtMaSP.Text.Trim());
+                    
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    if (reader.Read())
+                    {
+                        string maSP = reader["MASP"].ToString();
+                        string tenSP = reader["TENSP"].ToString();
+                        double donGia = Convert.ToDouble(reader["DONGIABAN"]);
+                        
+                        // Lấy thông tin giảm giá
+                        string maGG = cboGiamGia.SelectedValue.ToString();
+                        DataRowView selectedRow = (DataRowView)cboGiamGia.SelectedItem;
+                        double phanTramGiam = Convert.ToDouble(selectedRow["PHANTRAMGIAM"]);
+                        
+                        // Tính thành tiền
+                        double thanhTien = soLuong * donGia * (1 - phanTramGiam / 100);
+                        
+                        // Kiểm tra xem sản phẩm đã có trong bill chưa
+                        DataRow[] existingRows = dtChiTietBill.Select($"MASP = '{maSP}'");
+                        if (existingRows.Length > 0)
+                        {
+                            // Cập nhật số lượng
+                            double slCu = Convert.ToDouble(existingRows[0]["SOLUONG"]);
+                            existingRows[0]["SOLUONG"] = slCu + soLuong;
+                            existingRows[0]["THANHTIEN"] = (slCu + soLuong) * donGia * (1 - phanTramGiam / 100);
+                        }
+                        else
+                        {
+                            // Thêm mới vào DataTable
+                            DataRow row = dtChiTietBill.NewRow();
+                            row["MASP"] = maSP;
+                            row["TENSP"] = tenSP;
+                            row["SOLUONG"] = soLuong;
+                            row["DONGIABAN"] = donGia;
+                            row["MAGG"] = maGG;
+                            row["PHANTRAMGIAM"] = phanTramGiam;
+                            row["THANHTIEN"] = thanhTien;
+                            dtChiTietBill.Rows.Add(row);
+                        }
+                        
+                        // Cập nhật tổng tiền
+                        CapNhatTongTien();
+                        
+                        // Reset form nhập
+                        txtMaSP.Text = "";
+                        txtSoLuong.Text = "1";
+                        txtMaSP.Focus();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Không tìm thấy sản phẩm với mã: " + txtMaSP.Text, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        txtMaSP.SelectAll();
+                        txtMaSP.Focus();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi thêm sản phẩm: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Xóa sản phẩm khỏi bill
+        /// </summary>
+        private void btnXoaSP_Click(object sender, EventArgs e)
+        {
+            if (dgvChiTietBill.SelectedRows.Count > 0)
+            {
+                DialogResult result = MessageBox.Show("Bạn có chắc muốn xóa sản phẩm này?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (result == DialogResult.Yes)
+                {
+                    foreach (DataGridViewRow row in dgvChiTietBill.SelectedRows)
+                    {
+                        dtChiTietBill.Rows.RemoveAt(row.Index);
+                    }
+                    CapNhatTongTien();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn sản phẩm cần xóa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật tổng tiền hiển thị
+        /// </summary>
+        private void CapNhatTongTien()
+        {
+            double tongTien = TinhTongBill();
+            double tienVAT = tongTien * VAT_RATE;
+            double tongThanhToan = tongTien + tienVAT;
+            
+            lblTongTienValue.Text = tongTien.ToString("N0") + " VNĐ";
+            lblVATValue.Text = tienVAT.ToString("N0") + " VNĐ";
+            lblTongThanhToanValue.Text = tongThanhToan.ToString("N0") + " VNĐ";
+        }
+
+        /// <summary>
+        /// Xử lý thay đổi hình thức thanh toán
+        /// </summary>
+        private void radioTienMat_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioTienMat.Checked)
+            {
+                hinhThucThanhToan = "Tiền mặt";
+            }
+            else
+            {
+                hinhThucThanhToan = "Chuyển khoản";
+            }
+        }

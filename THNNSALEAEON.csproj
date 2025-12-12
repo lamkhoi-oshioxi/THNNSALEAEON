@@ -1,0 +1,1118 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{55D5926C-7A32-487C-BEE7-A5728BEB51C9}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>THNNSALEAEON</RootNamespace>
+    <AssemblyName>THNNSALEAEON</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <RuntimeIdentifiers>win</RuntimeIdentifiers>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EPPlus, Version=8.2.1.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>packages\EPPlus.8.2.1\lib\net462\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.Interfaces, Version=8.1.0.0, Culture=neutral, PublicKeyToken=a694d7f3b0907a61, processorArchitecture=MSIL">
+      <HintPath>packages\EPPlus.Interfaces.8.1.0\lib\net462\EPPlus.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.barcodes, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.barcodes.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.bouncy-castle-connector, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.bouncy-castle-connector.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.bouncy-castle-adapter, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.bouncy-castle-adapter.9.1.0\lib\net461\itext.bouncy-castle-adapter.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.5.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>packages\BouncyCastle.Cryptography.2.5.0\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.commons, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.commons.9.1.0\lib\net461\itext.commons.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.forms, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.forms.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.io, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.io.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.kernel, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.kernel.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.layout, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.layout.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.pdfa, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.pdfa.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.pdfua, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.pdfua.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.sign, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.sign.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.styledxmlparser, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.styledxmlparser.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.svg, Version=9.1.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>packages\itext.9.1.0\lib\net461\itext.svg.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.5.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.5.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.5.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Logging.5.0.0\lib\net461\Microsoft.Extensions.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.5.0.0\lib\net461\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Options.5.0.0\lib\net461\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Primitives.5.0.0\lib\net461\Microsoft.Extensions.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=3.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.IO.RecyclableMemoryStream.3.0.1\lib\netstandard2.0\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.Common, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.ReportingServices.ReportViewerControl.Winforms.150.1652.0\lib\net40\Microsoft.ReportViewer.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.DataVisualization, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.ReportingServices.ReportViewerControl.Winforms.150.1652.0\lib\net40\Microsoft.ReportViewer.DataVisualization.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.Design, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.ReportingServices.ReportViewerControl.Winforms.150.1652.0\lib\net40\Microsoft.ReportViewer.Design.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.ProcessingObjectModel, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.ReportingServices.ReportViewerControl.Winforms.150.1652.0\lib\net40\Microsoft.ReportViewer.ProcessingObjectModel.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.WinForms, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.ReportingServices.ReportViewerControl.Winforms.150.1652.0\lib\net40\Microsoft.ReportViewer.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.SqlServer.Types, Version=14.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.SqlServer.Types.14.0.314.76\lib\net40\Microsoft.SqlServer.Types.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.ComponentModel.Annotations.5.0.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Diagnostics.DiagnosticSource.5.0.0\lib\net46\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.5.0.0\lib\net45\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Xml, Version=8.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Security.Cryptography.Xml.8.0.2\lib\net462\System.Security.Cryptography.Xml.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Helpers\ChungTuHelper.cs" />
+    <Compile Include="Forms\Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Form1.Designer.cs">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Fr1DANGNHAP.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Fr1DANGNHAP.Designer.cs">
+      <DependentUpon>Fr1DANGNHAP.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucKhachHang.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucKhachHang.Designer.cs">
+      <DependentUpon>FrDanhMucKhachHang.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrPhieuChi.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrPhieuChi.Designer.cs">
+      <DependentUpon>FrPhieuChi.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoCuoiCa.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoCuoiCa.Designer.cs">
+      <DependentUpon>FrBaoCaoCuoiCa.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucNCC.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucNCC.Designer.cs">
+      <DependentUpon>FrDanhMucNCC.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucNhanVien.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucNhanVien.Designer.cs">
+      <DependentUpon>FrDanhMucNhanVien.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucNhomSP.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucNhomSP.Designer.cs">
+      <DependentUpon>FrDanhMucNhomSP.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucSanPham.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrDanhMucSanPham.Designer.cs">
+      <DependentUpon>FrDanhMucSanPham.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrBill.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrBill.Designer.cs">
+      <DependentUpon>FrBill.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrPhieuThu.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrPhieuThu.Designer.cs">
+      <DependentUpon>FrPhieuThu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrPhieuBaoCo_Template.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrPhieuBaoCo_Template.Designer.cs">
+      <DependentUpon>FrPhieuBaoCo_Template.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrPhieuTraHang_Template.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrPhieuTraHang_Template.Designer.cs">
+      <DependentUpon>FrPhieuTraHang_Template.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrPhieuNhapKho.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrPhieuNhapKho.Designer.cs">
+      <DependentUpon>FrPhieuNhapKho.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrSoQuyTienMat.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoQuyTienMat.Designer.cs">
+      <DependentUpon>FrSoQuyTienMat.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrSoQuyTienMatPrint.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoQuyTienMatPrint.Designer.cs">
+      <DependentUpon>FrSoQuyTienMatPrint.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrSoCai.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoCai.Designer.cs">
+      <DependentUpon>FrSoCai.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrSoTienGuiNganHang.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoTienGuiNganHang.Designer.cs">
+      <DependentUpon>FrSoTienGuiNganHang.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrSoNhatKyChung.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoNhatKyChung.Designer.cs">
+      <DependentUpon>FrSoNhatKyChung.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrSoDuDauKy.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoDuDauKy.Designer.cs">
+      <DependentUpon>FrSoDuDauKy.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoan.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoan.Designer.cs">
+      <DependentUpon>FrTaiKhoan.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoanC1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoanC1.Designer.cs">
+      <DependentUpon>FrTaiKhoanC1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoanC2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoanC2.Designer.cs">
+      <DependentUpon>FrTaiKhoanC2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoanChiTiet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrTaiKhoanChiTiet.Designer.cs">
+      <DependentUpon>FrTaiKhoanChiTiet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrTonKho.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrTonKho.Designer.cs">
+      <DependentUpon>FrTonKho.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoDoanhThu.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoDoanhThu.Designer.cs">
+      <DependentUpon>FrBaoCaoDoanhThu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoNhapXuatTon.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoNhapXuatTon.Designer.cs">
+      <DependentUpon>FrBaoCaoNhapXuatTon.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoChiPhi.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrBaoCaoChiPhi.Designer.cs">
+      <DependentUpon>FrBaoCaoChiPhi.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrQuanLyChungTu.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrQuanLyChungTu.Designer.cs">
+      <DependentUpon>FrQuanLyChungTu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Helpers\PhieuInHelper.cs" />
+    <Compile Include="Helpers\SoQuyTienMatPrintHelper.cs" />
+    <Compile Include="Models\SoQuyTienMatModels.cs" />
+    <Compile Include="Helpers\SoCaiPdfHelper.cs" />
+    <Compile Include="Forms\FrSoCaiPrint.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrSoCaiPrint.Designer.cs">
+      <DependentUpon>FrSoCaiPrint.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SqlServerTypes\Loader.cs" />
+    <Compile Include="DataSets\THNNSALEAEONDataSetBTOAN.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDataSetBTOAN.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDataSetCTCO.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDataSetCTCO.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDataSetCTNO.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDataSetCTNO.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDataSetCTU.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDataSetCTU.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDataSetTKCTMATK.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDataSetTKCTMATK.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSBCCT.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSBCCT.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSBILL.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSBILL.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSBTCO.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSBTCO.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSBTNO.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSBTNO.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSBUTTOAN.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSBUTTOAN.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSbuttoan0.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSbuttoan0.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSChungTu.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSChungTu.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSCTMa.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSCTMa.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSCTTIM.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSCTTIM.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSCTU.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSCTU.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSCTu0.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSCTu0.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSDMBILL.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSDMBILL.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSKH.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSKH.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDskh1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDskh1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDsKH2.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDsKH2.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSKHang.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSKHang.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSKHFULL.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSKHFULL.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSKHFULL1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSKHFULL1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSKHFull2.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSKHFull2.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSLoai.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSLoai.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSLoaiCT.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSLoaiCT.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSloaiCT1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSloaiCT1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSNCC.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSNCC.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSncc1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSncc1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDsNCCfull.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDsNCCfull.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSNhanVien.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSNhanVien.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSNhanvienFull.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSNhanvienFull.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDsNHATKYCHUNG.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDsNHATKYCHUNG.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSNHOM.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSNHOM.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDsNV.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDsNV.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSSanPham.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSSanPham.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSTKC1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSTKC1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSTKC2.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSTKC2.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSTKCTCO.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSTKCTCO.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSTKCTNO.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSTKCTNO.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSTKhoan.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSTKhoan.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="DataSets\THNNSALEAEONDSxuatSP.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>THNNSALEAEONDSxuatSP.xsd</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Forms\Form1.resx">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Fr1DANGNHAP.resx">
+      <DependentUpon>Fr1DANGNHAP.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrBaoCaoCuoiCa.resx">
+      <DependentUpon>FrBaoCaoCuoiCa.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrBaoCaoNhapXuatTon.resx">
+      <DependentUpon>FrBaoCaoNhapXuatTon.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrBill.resx">
+      <DependentUpon>FrBill.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrDanhMucKhachHang.resx">
+      <DependentUpon>FrDanhMucKhachHang.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrPhieuThu.resx">
+      <DependentUpon>FrPhieuThu.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrSoQuyTienMatPrint.resx">
+      <DependentUpon>FrSoQuyTienMatPrint.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrSoCaiPrint.resx">
+      <DependentUpon>FrSoCaiPrint.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <None Include="Reports\ReportBill.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Reports\ReportBillPrint.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Reports\ReportPhieuThu.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Reports\ReportPhieuBaoCo.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetBTOAN.xsc">
+      <DependentUpon>THNNSALEAEONDataSetBTOAN.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetBTOAN.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDataSetBTOAN.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetBTOAN.xss">
+      <DependentUpon>THNNSALEAEONDataSetBTOAN.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTCO.xsc">
+      <DependentUpon>THNNSALEAEONDataSetCTCO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTCO.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDataSetCTCO.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTCO.xss">
+      <DependentUpon>THNNSALEAEONDataSetCTCO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTNO.xsc">
+      <DependentUpon>THNNSALEAEONDataSetCTNO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTNO.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDataSetCTNO.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTNO.xss">
+      <DependentUpon>THNNSALEAEONDataSetCTNO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTU.xsc">
+      <DependentUpon>THNNSALEAEONDataSetCTU.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTU.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDataSetCTU.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetCTU.xss">
+      <DependentUpon>THNNSALEAEONDataSetCTU.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetTKCTMATK.xsc">
+      <DependentUpon>THNNSALEAEONDataSetTKCTMATK.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetTKCTMATK.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDataSetTKCTMATK.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDataSetTKCTMATK.xss">
+      <DependentUpon>THNNSALEAEONDataSetTKCTMATK.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBCCT.xsc">
+      <DependentUpon>THNNSALEAEONDSBCCT.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBCCT.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSBCCT.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBCCT.xss">
+      <DependentUpon>THNNSALEAEONDSBCCT.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBILL.xsc">
+      <DependentUpon>THNNSALEAEONDSBILL.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBILL.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSBILL.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBILL.xss">
+      <DependentUpon>THNNSALEAEONDSBILL.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBTCO.xsc">
+      <DependentUpon>THNNSALEAEONDSBTCO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBTCO.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSBTCO.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBTCO.xss">
+      <DependentUpon>THNNSALEAEONDSBTCO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBTNO.xsc">
+      <DependentUpon>THNNSALEAEONDSBTNO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBTNO.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSBTNO.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBTNO.xss">
+      <DependentUpon>THNNSALEAEONDSBTNO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBUTTOAN.xsc">
+      <DependentUpon>THNNSALEAEONDSBUTTOAN.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBUTTOAN.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSBUTTOAN.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSBUTTOAN.xss">
+      <DependentUpon>THNNSALEAEONDSBUTTOAN.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSbuttoan0.xsc">
+      <DependentUpon>THNNSALEAEONDSbuttoan0.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSbuttoan0.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSbuttoan0.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSbuttoan0.xss">
+      <DependentUpon>THNNSALEAEONDSbuttoan0.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSChungTu.xsc">
+      <DependentUpon>THNNSALEAEONDSChungTu.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSChungTu.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSChungTu.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSChungTu.xss">
+      <DependentUpon>THNNSALEAEONDSChungTu.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTMa.xsc">
+      <DependentUpon>THNNSALEAEONDSCTMa.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTMa.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSCTMa.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTMa.xss">
+      <DependentUpon>THNNSALEAEONDSCTMa.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTTIM.xsc">
+      <DependentUpon>THNNSALEAEONDSCTTIM.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTTIM.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSCTTIM.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTTIM.xss">
+      <DependentUpon>THNNSALEAEONDSCTTIM.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTU.xsc">
+      <DependentUpon>THNNSALEAEONDSCTU.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTU.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSCTU.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTU.xss">
+      <DependentUpon>THNNSALEAEONDSCTU.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTu0.xsc">
+      <DependentUpon>THNNSALEAEONDSCTu0.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTu0.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSCTu0.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSCTu0.xss">
+      <DependentUpon>THNNSALEAEONDSCTu0.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSDMBILL.xsc">
+      <DependentUpon>THNNSALEAEONDSDMBILL.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSDMBILL.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSDMBILL.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSDMBILL.xss">
+      <DependentUpon>THNNSALEAEONDSDMBILL.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKH.xsc">
+      <DependentUpon>THNNSALEAEONDSKH.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKH.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSKH.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKH.xss">
+      <DependentUpon>THNNSALEAEONDSKH.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDskh1.xsc">
+      <DependentUpon>THNNSALEAEONDskh1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDskh1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDskh1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDskh1.xss">
+      <DependentUpon>THNNSALEAEONDskh1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsKH2.xsc">
+      <DependentUpon>THNNSALEAEONDsKH2.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsKH2.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDsKH2.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsKH2.xss">
+      <DependentUpon>THNNSALEAEONDsKH2.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHang.xsc">
+      <DependentUpon>THNNSALEAEONDSKHang.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHang.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSKHang.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHang.xss">
+      <DependentUpon>THNNSALEAEONDSKHang.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFULL.xsc">
+      <DependentUpon>THNNSALEAEONDSKHFULL.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFULL.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSKHFULL.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFULL.xss">
+      <DependentUpon>THNNSALEAEONDSKHFULL.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFULL1.xsc">
+      <DependentUpon>THNNSALEAEONDSKHFULL1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFULL1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSKHFULL1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFULL1.xss">
+      <DependentUpon>THNNSALEAEONDSKHFULL1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFull2.xsc">
+      <DependentUpon>THNNSALEAEONDSKHFull2.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFull2.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSKHFull2.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSKHFull2.xss">
+      <DependentUpon>THNNSALEAEONDSKHFull2.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSLoai.xsc">
+      <DependentUpon>THNNSALEAEONDSLoai.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSLoai.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSLoai.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSLoai.xss">
+      <DependentUpon>THNNSALEAEONDSLoai.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSLoaiCT.xsc">
+      <DependentUpon>THNNSALEAEONDSLoaiCT.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSLoaiCT.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSLoaiCT.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSLoaiCT.xss">
+      <DependentUpon>THNNSALEAEONDSLoaiCT.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSloaiCT1.xsc">
+      <DependentUpon>THNNSALEAEONDSloaiCT1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSloaiCT1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSloaiCT1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSloaiCT1.xss">
+      <DependentUpon>THNNSALEAEONDSloaiCT1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNCC.xsc">
+      <DependentUpon>THNNSALEAEONDSNCC.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNCC.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSNCC.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNCC.xss">
+      <DependentUpon>THNNSALEAEONDSNCC.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSncc1.xsc">
+      <DependentUpon>THNNSALEAEONDSncc1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSncc1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSncc1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSncc1.xss">
+      <DependentUpon>THNNSALEAEONDSncc1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNCCfull.xsc">
+      <DependentUpon>THNNSALEAEONDsNCCfull.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNCCfull.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDsNCCfull.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNCCfull.xss">
+      <DependentUpon>THNNSALEAEONDsNCCfull.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNhanVien.xsc">
+      <DependentUpon>THNNSALEAEONDSNhanVien.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNhanVien.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSNhanVien.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNhanVien.xss">
+      <DependentUpon>THNNSALEAEONDSNhanVien.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNhanvienFull.xsc">
+      <DependentUpon>THNNSALEAEONDSNhanvienFull.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNhanvienFull.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSNhanvienFull.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNhanvienFull.xss">
+      <DependentUpon>THNNSALEAEONDSNhanvienFull.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNHATKYCHUNG.xsc">
+      <DependentUpon>THNNSALEAEONDsNHATKYCHUNG.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNHATKYCHUNG.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDsNHATKYCHUNG.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNHATKYCHUNG.xss">
+      <DependentUpon>THNNSALEAEONDsNHATKYCHUNG.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNHOM.xsc">
+      <DependentUpon>THNNSALEAEONDSNHOM.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNHOM.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSNHOM.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSNHOM.xss">
+      <DependentUpon>THNNSALEAEONDSNHOM.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNV.xsc">
+      <DependentUpon>THNNSALEAEONDsNV.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNV.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDsNV.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDsNV.xss">
+      <DependentUpon>THNNSALEAEONDsNV.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSSanPham.xsc">
+      <DependentUpon>THNNSALEAEONDSSanPham.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSSanPham.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSSanPham.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSSanPham.xss">
+      <DependentUpon>THNNSALEAEONDSSanPham.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKC1.xsc">
+      <DependentUpon>THNNSALEAEONDSTKC1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKC1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSTKC1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKC1.xss">
+      <DependentUpon>THNNSALEAEONDSTKC1.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKC2.xsc">
+      <DependentUpon>THNNSALEAEONDSTKC2.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKC2.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSTKC2.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKC2.xss">
+      <DependentUpon>THNNSALEAEONDSTKC2.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKCTCO.xsc">
+      <DependentUpon>THNNSALEAEONDSTKCTCO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKCTCO.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSTKCTCO.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKCTCO.xss">
+      <DependentUpon>THNNSALEAEONDSTKCTCO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKCTNO.xsc">
+      <DependentUpon>THNNSALEAEONDSTKCTNO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKCTNO.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSTKCTNO.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKCTNO.xss">
+      <DependentUpon>THNNSALEAEONDSTKCTNO.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKhoan.xsc">
+      <DependentUpon>THNNSALEAEONDSTKhoan.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKhoan.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSTKhoan.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSTKhoan.xss">
+      <DependentUpon>THNNSALEAEONDSTKhoan.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSxuatSP.xsc">
+      <DependentUpon>THNNSALEAEONDSxuatSP.xsd</DependentUpon>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSxuatSP.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSets\THNNSALEAEONDSxuatSP.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="DataSets\THNNSALEAEONDSxuatSP.xss">
+      <DependentUpon>THNNSALEAEONDSxuatSP.xsd</DependentUpon>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="database\script.sql" />
+    <Content Include="SqlServerTypes\readme.htm" />
+    <Content Include="SqlServerTypes\x64\msvcr120.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SqlServerTypes\x64\SqlServerSpatial140.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SqlServerTypes\x86\msvcr120.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SqlServerTypes\x86\SqlServerSpatial140.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="docs\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

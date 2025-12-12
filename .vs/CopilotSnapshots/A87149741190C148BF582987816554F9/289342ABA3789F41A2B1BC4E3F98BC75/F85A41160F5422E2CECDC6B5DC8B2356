@@ -1,0 +1,148 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrDanhSachPhieuTraChoNhapKho : Form
+    {
+        private SqlConnection conn;
+        private string connectionString = "Data Source=.\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Integrated Security=True";
+
+        public FrDanhSachPhieuTraChoNhapKho()
+        {
+            InitializeComponent();
+            
+            // Áp dụng font và text tiếng Việt
+            VietnameseFormHelper.ApplyVietnameseFont(this);
+            VietnameseFormHelper.SetupFrDanhSachPhieuTraChoNhapKho(this);
+            
+            conn = new SqlConnection(connectionString);
+        }
+
+        private void FrDanhSachPhieuTraChoNhapKho_Load(object sender, EventArgs e)
+        {
+            LoadDanhSachPhieuTra();
+        }
+
+        private void LoadDanhSachPhieuTra()
+        {
+            try
+            {
+                string query = @"
+                    SELECT 
+                        b.MASOBILL,
+                        b.NGAYLAPBILL,
+                        k.TENKH,
+                        n.TENNV,
+                        b.LOAIBILL,
+                        CASE WHEN b.KHOASO = 1 THEN N'Đã khóa' ELSE N'Chưa khóa' END AS TRANGTHAI,
+                        COUNT(ct.MASP) AS SOSANPHAM,
+                        SUM(ct.SOLUONG) AS TONGSOLUONG
+                    FROM DMBILL b
+                    INNER JOIN KHACHHANG k ON b.MAKH = k.MAKH
+                    INNER JOIN NHANVIEN_ n ON b.MANV = n.MANV
+                    LEFT JOIN CHITIETBILL ct ON b.MASOBILL = ct.MASOBILL
+                    WHERE b.LOAIBILL = N'Trả hàng' AND (b.KHOASO IS NULL OR b.KHOASO = 0)
+                    GROUP BY b.MASOBILL, b.NGAYLAPBILL, k.TENKH, n.TENNV, b.LOAIBILL, b.KHOASO
+                    ORDER BY b.NGAYLAPBILL DESC";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvDanhSachPhieuTra.DataSource = dt;
+
+                // Format columns
+                if (dgvDanhSachPhieuTra.Columns.Count > 0)
+                {
+                    dgvDanhSachPhieuTra.Columns["MASOBILL"].HeaderText = "Mã Bill";
+                    dgvDanhSachPhieuTra.Columns["NGAYLAPBILL"].HeaderText = "Ngày lập";
+                    dgvDanhSachPhieuTra.Columns["TENKH"].HeaderText = "Khách hàng";
+                    dgvDanhSachPhieuTra.Columns["TENNV"].HeaderText = "Nhân viên";
+                    dgvDanhSachPhieuTra.Columns["LOAIBILL"].HeaderText = "Loại bill";
+                    dgvDanhSachPhieuTra.Columns["TRANGTHAI"].HeaderText = "Trạng thái";
+                    dgvDanhSachPhieuTra.Columns["SOSANPHAM"].HeaderText = "Số SP";
+                    dgvDanhSachPhieuTra.Columns["TONGSOLUONG"].HeaderText = "Tổng SL";
+                }
+
+                lblTongSoPhieu.Text = $"Tổng số phiếu: {dt.Rows.Count}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tải danh sách: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnXemChiTiet_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachPhieuTra.CurrentRow != null)
+            {
+                string maSoBill = dgvDanhSachPhieuTra.CurrentRow.Cells["MASOBILL"].Value.ToString();
+                FrChiTietPhieuTraNhapKho frChiTiet = new FrChiTietPhieuTraNhapKho(maSoBill);
+                frChiTiet.ShowDialog();
+                LoadDanhSachPhieuTra(); // Refresh sau khi đóng form chi tiết
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn phiếu cần xem!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachPhieuTra();
+        }
+
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string timKiem = txtTimKiem.Text.Trim();
+                string query = @"
+                    SELECT 
+                        b.MASOBILL,
+                        b.NGAYLAPBILL,
+                        k.TENKH,
+                        n.TENNV,
+                        b.LOAIBILL,
+                        CASE WHEN b.KHOASO = 1 THEN N'Đã khóa' ELSE N'Chưa khóa' END AS TRANGTHAI,
+                        COUNT(ct.MASP) AS SOSANPHAM,
+                        SUM(ct.SOLUONG) AS TONGSOLUONG
+                    FROM DMBILL b
+                    INNER JOIN KHACHHANG k ON b.MAKH = k.MAKH
+                    INNER JOIN NHANVIEN_ n ON b.MANV = n.MANV
+                    LEFT JOIN CHITIETBILL ct ON b.MASOBILL = ct.MASOBILL
+                    WHERE b.LOAIBILL = N'Trả hàng' 
+                        AND (b.KHOASO IS NULL OR b.KHOASO = 0)
+                        AND (b.MASOBILL LIKE @TimKiem OR k.TENKH LIKE @TimKiem)
+                    GROUP BY b.MASOBILL, b.NGAYLAPBILL, k.TENKH, n.TENNV, b.LOAIBILL, b.KHOASO
+                    ORDER BY b.NGAYLAPBILL DESC";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                da.SelectCommand.Parameters.AddWithValue("@TimKiem", "%" + timKiem + "%");
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvDanhSachPhieuTra.DataSource = dt;
+                lblTongSoPhieu.Text = $"Tổng số phiếu: {dt.Rows.Count}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tìm kiếm: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void dgvDanhSachPhieuTra_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                btnXemChiTiet_Click(sender, e);
+            }
+        }
+
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

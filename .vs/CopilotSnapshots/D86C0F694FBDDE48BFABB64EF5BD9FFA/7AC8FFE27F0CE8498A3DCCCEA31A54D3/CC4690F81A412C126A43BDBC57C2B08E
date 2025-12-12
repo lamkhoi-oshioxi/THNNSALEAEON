@@ -1,0 +1,100 @@
+﻿-- ========================================
+-- SCRIPT TAO DU LIEU LOAI CHUNG TU DAY DU
+-- Theo bang du lieu cua ban
+-- ========================================
+
+USE [THNNSALEAEON]
+GO
+
+-- ========================================
+-- XOA DU LIEU CU (Neu co)
+-- ========================================
+PRINT '========================================='
+PRINT 'XOA DU LIEU LOAI CHUNG TU CU'
+PRINT '========================================='
+
+DELETE FROM LOAICT WHERE MALOAICT IN ('BILL', 'PT', 'PC', 'PTH', 'PNK', 'PXK')
+PRINT 'Da xoa du lieu cu'
+GO
+
+-- ========================================
+-- TAO DU LIEU LOAI CHUNG TU
+-- ========================================
+PRINT ''
+PRINT '========================================='
+PRINT 'TAO DU LIEU LOAI CHUNG TU'
+PRINT '========================================='
+
+-- BILL - Phieu tinh tien (Hoa don ban hang)
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('BILL', N'Phiếu tính tiền', N'Chứng từ ghi nhận doanh thu bán hàng - Bill')
+PRINT 'Da them BILL - Phieu tinh tien'
+
+-- PT - Phieu thu tien mat
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('PT', N'Phiếu thu tiền mặt', N'Chứng từ ghi nhận tiền thu bằng tiền mặt từ khách hàng')
+PRINT 'Da them PT - Phieu thu tien mat'
+
+-- PC - Phieu chi
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('PC', N'Phiếu chi', N'Chứng từ ghi nhận tiền chi - hoàn trả cho khách hàng')
+PRINT 'Da them PC - Phieu chi'
+
+-- PTH - Phieu tra hang
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('PTH', N'Phiếu trả hàng', N'Chứng từ ghi nhận hàng hóa khách hàng trả lại')
+PRINT 'Da them PTH - Phieu tra hang'
+
+-- PNK - Phieu nhap kho
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('PNK', N'Phiếu nhập kho', N'Chứng từ ghi nhận hàng hóa nhập lại kho từ trả hàng')
+PRINT 'Da them PNK - Phieu nhap kho'
+
+-- PXK - Phieu xuat kho
+INSERT INTO LOAICT (MALOAICT, TENCT, MOTA)
+VALUES ('PXK', N'Phiếu xuất kho', N'Chứng từ ghi nhận hàng hóa xuất kho')
+PRINT 'Da them PXK - Phieu xuat kho'
+GO
+
+-- ========================================
+-- KIEM TRA KET QUA
+-- ========================================
+PRINT ''
+PRINT '========================================='
+PRINT 'KIEM TRA KET QUA'
+PRINT '========================================='
+
+SELECT 
+    MALOAICT AS [Mã loại CT],
+    TENCT AS [Tên chứng từ],
+    MOTA AS [Mô tả]
+FROM LOAICT
+ORDER BY 
+    CASE MALOAICT
+        WHEN 'BILL' THEN 1
+        WHEN 'PT' THEN 2
+        WHEN 'PC' THEN 3
+        WHEN 'PTH' THEN 4
+        WHEN 'PNK' THEN 5
+        WHEN 'PXK' THEN 6
+        ELSE 9
+    END
+
+DECLARE @SoLoaiCT INT
+SELECT @SoLoaiCT = COUNT(*) FROM LOAICT
+PRINT ''
+PRINT 'Tong so loai chung tu: ' + CAST(@SoLoaiCT AS VARCHAR(10))
+PRINT ''
+PRINT 'Da tao xong du lieu loai chung tu!'
+PRINT ''
+PRINT '========================================='
+PRINT 'DANH SACH CAC LOAI CHUNG TU:'
+PRINT '========================================='
+PRINT 'BILL - Phieu tinh tien (Ban hang)'
+PRINT 'PT   - Phieu thu tien mat'
+PRINT 'PC   - Phieu chi (Hoan tien tra hang)'
+PRINT 'PTH  - Phieu tra hang'
+PRINT 'PNK  - Phieu nhap kho (Tu tra hang)'
+PRINT 'PXK  - Phieu xuat kho'
+PRINT '========================================='
+GO

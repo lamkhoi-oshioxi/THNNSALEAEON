@@ -1,0 +1,326 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Form Phiếu Thu Tiền Mặt - Tổng hợp các Bill thanh toán bằng tiền mặt
+    /// Thực hiện nghiệp vụ nộp tiền mặt vào quỹ (từ Thu ngân sang Thủ quỹ)
+    /// </summary>
+    public partial class FrPhieuThuTienMat : Form
+    {
+        private const string CONNECTION_STRING = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+        private DataTable dtBillTienMat = new DataTable();
+        
+        public FrPhieuThuTienMat()
+        {
+            InitializeComponent();
+        }
+
+        private void FrPhieuThuTienMat_Load(object sender, EventArgs e)
+        {
+            dtpTuNgay.Value = DateTime.Today;
+            dtpDenNgay.Value = DateTime.Today;
+            LoadDanhSachBillTienMat();
+        }
+
+        /// <summary>
+        /// Load danh sách các Bill thanh toán bằng Tiền mặt
+        /// </summary>
+        private void LoadDanhSachBillTienMat()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            B.MASOBILL AS [Mã Bill],
+                            B.NGAYLAPBILL AS [Ngày lập],
+                            B.MAKH AS [Mã KH],
+                            K.TENKH AS [Tên khách hàng],
+                            B.MANV AS [Mã NV],
+                            N.TENNV AS [Nhân viên],
+                            B.LOAIBILL AS [Loại Bill],
+                            ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) AS [Tổng tiền],
+                            ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) * 0.1 AS [VAT 10%],
+                            ISNULL((
+                                SELECT SUM(C.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM/100))
+                                FROM CHITIETBILL C
+                                INNER JOIN SANPHAM S ON C.MASP = S.MASP
+                                INNER JOIN GIAMGIA G ON C.MAGG = G.MAGG
+                                WHERE C.MASOBILL = B.MASOBILL
+                            ), 0) * 1.1 AS [Tổng thanh toán]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        WHERE B.MAPTTT = 'TM' 
+                            AND B.NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                            AND B.KHOASO = 0
+                        ORDER BY B.NGAYLAPBILL DESC, B.MASOBILL DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtBillTienMat.Clear();
+                    da.Fill(dtBillTienMat);
+
+                    dgvBillTienMat.DataSource = dtBillTienMat;
+
+                    // Format các cột tiền
+                    if (dgvBillTienMat.Columns["Tổng tiền"] != null)
+                        dgvBillTienMat.Columns["Tổng tiền"].DefaultCellStyle.Format = "N0";
+                    if (dgvBillTienMat.Columns["VAT 10%"] != null)
+                        dgvBillTienMat.Columns["VAT 10%"].DefaultCellStyle.Format = "N0";
+                    if (dgvBillTienMat.Columns["Tổng thanh toán"] != null)
+                        dgvBillTienMat.Columns["Tổng thanh toán"].DefaultCellStyle.Format = "N0";
+
+                    // Tính tổng
+                    CapNhatTongTien();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi tải danh sách Bill: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật tổng tiền hiển thị
+        /// </summary>
+        private void CapNhatTongTien()
+        {
+            double tongTien = 0;
+            double tongVAT = 0;
+            double tongThanhToan = 0;
+
+            foreach (DataRow row in dtBillTienMat.Rows)
+            {
+                tongTien += Convert.ToDouble(row["Tổng tiền"]);
+                tongVAT += Convert.ToDouble(row["VAT 10%"]);
+                tongThanhToan += Convert.ToDouble(row["Tổng thanh toán"]);
+            }
+
+            lblTongTienValue.Text = tongTien.ToString("N0") + " VNĐ";
+            lblTongVATValue.Text = tongVAT.ToString("N0") + " VNĐ";
+            lblTongThanhToanValue.Text = tongThanhToan.ToString("N0") + " VNĐ";
+            lblSoBillValue.Text = dtBillTienMat.Rows.Count.ToString() + " Bill";
+        }
+
+        /// <summary>
+        /// Tìm kiếm Bill theo ngày
+        /// </summary>
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachBillTienMat();
+        }
+
+        /// <summary>
+        /// Lập Phiếu Thu - Nộp tiền mặt vào quỹ
+        /// </summary>
+        private void btnLapPhieuThu_Click(object sender, EventArgs e)
+        {
+            if (dtBillTienMat.Rows.Count == 0)
+            {
+                MessageBox.Show("Không có Bill nào để lập Phiếu Thu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            DialogResult result = MessageBox.Show(
+                $"Bạn có chắc muốn lập Phiếu Thu cho {dtBillTienMat.Rows.Count} Bill?\n" +
+                $"Tổng tiền: {lblTongThanhToanValue.Text}",
+                "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                if (LapPhieuThuVaHachToan())
+                {
+                    MessageBox.Show("ĐÃ LẬP PHIẾU THU THÀNH CÔNG!\nCác Bill đã được khóa sổ.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadDanhSachBillTienMat(); // Reload để cập nhật
+                }
+            }
+        }
+
+        /// <summary>
+        /// Lập Phiếu Thu và Hạch toán
+        /// Hạch toán: Nợ 1111 (Tiền mặt tại quỹ) / Có 1113 (Tiền mặt tại quầy)
+        /// </summary>
+        private bool LapPhieuThuVaHachToan()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                conn.Open();
+                SqlTransaction transaction = conn.BeginTransaction();
+
+                try
+                {
+                    // 1. Tạo mã Phiếu Thu
+                    string maPhieuThu = "PT" + DateTime.Now.ToString("yyMMddHHmmssfff"); // Thêm milliseconds tránh trùng
+                    double tongTien = 0;
+
+                    foreach (DataRow row in dtBillTienMat.Rows)
+                    {
+                        tongTien += Convert.ToDouble(row["Tổng thanh toán"]);
+                    }
+
+                    // 2. Kiểm tra cấu trúc bảng LOAICT và thêm loại chứng từ 'PT' nếu chưa có
+                    string checkLoaiCT = "SELECT COUNT(*) FROM LOAICT WHERE MALOAICT = 'PT'";
+                    using (SqlCommand cmdCheck = new SqlCommand(checkLoaiCT, conn, transaction))
+                    {
+                        int count = (int)cmdCheck.ExecuteScalar();
+                        if (count == 0)
+                        {
+                            // Lấy tên các cột trong bảng LOAICT
+                            string getColumnsQuery = @"SELECT COLUMN_NAME 
+                                                      FROM INFORMATION_SCHEMA.COLUMNS 
+                                                      WHERE TABLE_NAME = 'LOAICT' 
+                                                      ORDER BY ORDINAL_POSITION";
+                            
+                            List<string> columns = new List<string>();
+                            using (SqlCommand cmdGetColumns = new SqlCommand(getColumnsQuery, conn, transaction))
+                            {
+                                using (SqlDataReader reader = cmdGetColumns.ExecuteReader())
+                                {
+                                    while (reader.Read())
+                                    {
+                                        columns.Add(reader.GetString(0));
+                                    }
+                                }
+                            }
+
+                            // Xác định tên cột mô tả (có thể là TENLOAICT, TEN, MOTA, ...)
+                            string tenCotMoTa = null;
+                            foreach (string col in columns)
+                            {
+                                string colUpper = col.ToUpper();
+                                if (colUpper.Contains("TEN") || colUpper.Contains("MOTA") || colUpper.Contains("DESCRIPTION"))
+                                {
+                                    tenCotMoTa = col;
+                                    break;
+                                }
+                            }
+
+                            // Insert loại chứng từ
+                            string insertLoaiCT = "";
+                            if (tenCotMoTa != null)
+                            {
+                                insertLoaiCT = $"INSERT INTO LOAICT (MALOAICT, {tenCotMoTa}) VALUES ('PT', N'Phiếu Thu')";
+                            }
+                            else
+                            {
+                                // Chỉ insert MALOAICT nếu không có cột mô tả
+                                insertLoaiCT = "INSERT INTO LOAICT (MALOAICT) VALUES ('PT')";
+                            }
+
+                            using (SqlCommand cmdInsertLoai = new SqlCommand(insertLoaiCT, conn, transaction))
+                            {
+                                cmdInsertLoai.ExecuteNonQuery();
+                            }
+                        }
+                    }
+
+                    // 3. Thêm Chứng từ
+                    string sqlChungTu = @"INSERT INTO CHUNGTU (MACT, MALOAICT, NGAYCT, SOCT, DIENGIAI) 
+                                        VALUES (@MACT, @MALOAICT, @NGAYCT, @SOCT, @DIENGIAI)";
+
+                    using (SqlCommand cmdCT = new SqlCommand(sqlChungTu, conn, transaction))
+                    {
+                        cmdCT.Parameters.AddWithValue("@MACT", "CT" + maPhieuThu);
+                        cmdCT.Parameters.AddWithValue("@MALOAICT", "PT");
+                        cmdCT.Parameters.AddWithValue("@NGAYCT", DateTime.Now);
+                        cmdCT.Parameters.AddWithValue("@SOCT", maPhieuThu);
+                        cmdCT.Parameters.AddWithValue("@DIENGIAI", txtMoTa.Text.Trim() != "" 
+                            ? txtMoTa.Text.Trim() 
+                            : "Phiếu thu tiền mặt từ Thu ngân nộp vào Quỹ");
+                        cmdCT.ExecuteNonQuery();
+                    }
+
+                    // 4. Ghi Bút toán: Nợ 1111 (Tiền mặt tại quỹ) / Có 1113 (Tiền mặt tại quầy/Tạm giữ)
+                    string sqlButToan = @"INSERT INTO BUTTOAN 
+                        (MABT, MACT, MATKCT, NOIDUNG, TKNO01, TKNO02, TKNO03, TKCO01, TKCO02, TKCO03, SOLUONG, SOTIEN) 
+                        VALUES (@MABT, @MACT, @MATKCT, @NOIDUNG, @TKNO01, @TKNO02, @TKNO03, @TKCO01, @TKCO02, @TKCO03, @SOLUONG, @SOTIEN)";
+
+                    using (SqlCommand cmd = new SqlCommand(sqlButToan, conn, transaction))
+                    {
+                        string maBT = DateTime.Now.ToString("yyMMddHHmmssfff") + "PT";
+                        cmd.Parameters.AddWithValue("@MABT", maBT);
+                        cmd.Parameters.AddWithValue("@MACT", "CT" + maPhieuThu);
+                        cmd.Parameters.AddWithValue("@MATKCT", "1111");
+                        cmd.Parameters.AddWithValue("@NOIDUNG", "Nộp tiền mặt từ Thu ngân vào Quỹ - " + maPhieuThu);
+                        // Nợ TK 1111 (Tiền mặt tại quỹ)
+                        cmd.Parameters.AddWithValue("@TKNO01", "1");
+                        cmd.Parameters.AddWithValue("@TKNO02", "1");
+                        cmd.Parameters.AddWithValue("@TKNO03", "1");
+                        // Có TK 1113 (Tiền mặt tại quầy/Tạm giữ)
+                        cmd.Parameters.AddWithValue("@TKCO01", "1");
+                        cmd.Parameters.AddWithValue("@TKCO02", "1");
+                        cmd.Parameters.AddWithValue("@TKCO03", "1");
+                        cmd.Parameters.AddWithValue("@SOLUONG", 0);
+                        cmd.Parameters.AddWithValue("@SOTIEN", tongTien);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    // 5. Cập nhật trạng thái KHOASO = 1 cho các Bill đã lập Phiếu Thu
+                    string sqlUpdateBill = @"UPDATE DMBILL SET KHOASO = 1 
+                                            WHERE MAPTTT = 'TM' 
+                                            AND NGAYLAPBILL BETWEEN @TuNgay AND @DenNgay
+                                            AND KHOASO = 0";
+
+                    using (SqlCommand cmd = new SqlCommand(sqlUpdateBill, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                        cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    MessageBox.Show("LỖI KHI LẬP PHIẾU THU: " + ex.Message + "\n\nChi tiết: " + ex.ToString(), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Đóng form
+        /// </summary>
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        /// <summary>
+        /// Refresh danh sách
+        /// </summary>
+        private void btnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachBillTienMat();
+        }
+
+        private void label7_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}

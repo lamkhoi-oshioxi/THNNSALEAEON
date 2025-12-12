@@ -1,0 +1,410 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        // ========== H? TH?NG ==========
+        
+        /// <summary>
+        /// Ðang nh?p h? th?ng
+        /// </summary>
+        private void dangNh?pToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr1DANGNHAP fr = new Fr1DANGNHAP();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Ðang xu?t kh?i h? th?ng
+        /// </summary>
+        private void dangXu?tToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Ban co chac chan muon dang xuat?", 
+                "Xac nhan dang xuat", 
+                MessageBoxButtons.YesNo, 
+                MessageBoxIcon.Question);
+            
+            if (result == DialogResult.Yes)
+            {
+                // Reset thông tin dang nh?p và quay v? form dang nh?p
+                Fr1DANGNHAP fr = new Fr1DANGNHAP();
+                this.Hide();
+                fr.ShowDialog();
+                this.Show();
+            }
+        }
+
+        /// <summary>
+        /// Phân quy?n ngu?i dùng
+        /// </summary>
+        private void phânQuy?nToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Phan Quyen dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Sao luu và ph?c h?i d? li?u
+        /// </summary>
+        private void saoLuuPh?cH?iToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Sao luu, Phuc hoi dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Thoát chuong trình
+        /// </summary>
+        private void thoátToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Ban co chac chan muon thoat chuong trinh?", 
+                "Xac nhan thoat", 
+                MessageBoxButtons.YesNo, 
+                MessageBoxIcon.Question);
+            
+            if (result == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+
+        // ========== QU?N LÝ DANH M?C ==========
+
+        private void dANHM?CToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Qu?n lý nhân viên
+        /// </summary>
+        private void nhânViênToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr3NHANVIEN fr = new Fr3NHANVIEN();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Qu?n lý khách hàng
+        /// </summary>
+        private void kháchHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr4KHACHHANG fr = new Fr4KHACHHANG();   
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Qu?n lý nhà cung c?p
+        /// </summary>
+        private void nhàCungC?pToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr6DMNCC fr = new Fr6DMNCC();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Qu?n lý hàng hóa/s?n ph?m
+        /// </summary>
+        private void hàngHóaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Xem t?n kho s?n ph?m
+        /// </summary>
+        private void t?nKhoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrTonKhoSanPham fr = new FrTonKhoSanPham();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// S? du d?u k?
+        /// </summary>
+        private void s?DuÐ?uK?ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang So du dau ky dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Qu?n lý kho hàng
+        /// </summary>
+        private void khoHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Kho Hang dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Danh sách Bill
+        /// </summary>
+        private void danhSáchBillToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrDanhSachBill frDanhSach = new FrDanhSachBill();
+            frDanhSach.ShowDialog();
+        }
+
+        // ========== CH?NG T? ==========
+
+        /// <summary>
+        /// T?o phi?u tính ti?n - Bill
+        /// </summary>
+        private void phi?uTínhTi?nBillToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr7BILL fr = new Fr7BILL();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Phi?u tr? hàng
+        /// </summary>
+        private void phi?uTr?HàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr10PHIEUTRAHANG fr = new Fr10PHIEUTRAHANG();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Phi?u nh?p kho (Danh sách phi?u tr? ch? nh?p)
+        /// </summary>
+        private void phi?uNh?pKhoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrDanhSachPhieuTraChoNhapKho fr = new FrDanhSachPhieuTraChoNhapKho();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Phi?u chi
+        /// </summary>
+        private void phi?uChiToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Phieu chi dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Phi?u thu ti?n m?t
+        /// </summary>
+        private void phi?uThuTi?nM?tToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrPhieuThuTienMat fr = new FrPhieuThuTienMat();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// S? qu? ti?n m?t
+        /// </summary>
+        private void s?Qu?Ti?nM?tToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrSoQuyTienMat fr = new FrSoQuyTienMat();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Bút toán t?ng h?p
+        /// </summary>
+        private void bútToánT?ngH?pToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr9buttoan fr9Buttoan = new Fr9buttoan();
+            fr9Buttoan.ShowDialog(this);
+        }
+
+        // ========== BÁO CÁO ==========
+
+        /// <summary>
+        /// Báo cáo bán hàng (S? nh?t ký)
+        /// </summary>
+        private void s?Nh?tKýToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Frnhatkychung fr = new Frnhatkychung();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Báo cáo nh?p xu?t t?n kho
+        /// </summary>
+        private void nh?pXu?tT?nKhoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrTonKhoSanPham fr = new FrTonKhoSanPham();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// S? cái
+        /// </summary>
+        private void s?CáiToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang So Cai dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Báo cáo doanh thu
+        /// </summary>
+        private void doanhThuToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Doanh Thu dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Báo cáo chi phí
+        /// </summary>
+        private void chiPhíToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Chi Phi dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Báo cáo ch?ng t?
+        /// </summary>
+        private void ch?ngT?ToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Formbaocao fr = new Formbaocao();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Báo cáo s?n ph?m
+        /// </summary>
+        private void s?nPh?mToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);   
+        }
+
+        /// <summary>
+        /// Phi?u báo có (Chuy?n kho?n)
+        /// </summary>
+        private void phi?uBáoCóToolStripMenuItem2_Click(object sender, EventArgs e)
+        {
+            FrPhieuBaoCo fr = new FrPhieuBaoCo();
+            fr.ShowDialog(this);
+        }
+
+        // ========== TÌM KI?M ==========
+
+        /// <summary>
+        /// Tìm ki?m phi?u tính ti?n (Bill)
+        /// </summary>
+        private void phi?uTínhTi?nBillToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr7BILL fr = new Fr7BILL();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Tìm ki?m phi?u yêu c?u tr? hàng
+        /// </summary>
+        private void phi?uYêuC?uTr?HàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr10PHIEUTRAHANG fr = new Fr10PHIEUTRAHANG();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Tìm ki?m phi?u nh?p kho
+        /// </summary>
+        private void phi?uNh?pToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            F11Timphieuthcs fr = new F11Timphieuthcs();
+            fr.ShowDialog(this);    
+        }
+
+        /// <summary>
+        /// Tìm ki?m s?n ph?m
+        /// </summary>
+        private void s?nPh?mToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);
+        }
+
+        // ========== TI?N ÍCH ==========
+
+        private void tàiKho?nC1ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr5TaiKhoanC1 fr = new Fr5TaiKhoanC1();
+            fr.ShowDialog(this);
+        }
+
+        private void tàiKho?nC2ToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Fr5TaiKhoanC1 fr = new Fr5TaiKhoanC1();
+            fr.ShowDialog(this);
+        }
+
+        private void tàiKho?nC2ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // D? phòng
+        }
+
+        private void tàiKho?nChiTi?tToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chuc nang Tai khoan chi tiet dang duoc phat trien!", 
+                "Thong bao", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+            // Label click handler
+        }
+
+        private void báoCáoBánHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // D? phòng
+        }
+
+        private void phi?uBáoCóToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrPhieuBaoCo fr = new FrPhieuBaoCo();
+            fr.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// M? form Hu?ng d?n s? d?ng
+        /// </summary>
+        private void hu?ngD?nToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrHuongDanSuDung fr = new FrHuongDanSuDung();
+            fr.ShowDialog(this);
+        }
+    }
+}

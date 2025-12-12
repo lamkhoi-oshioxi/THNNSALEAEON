@@ -1,0 +1,438 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrDanhSachBill : Form
+    {
+        private string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        public FrDanhSachBill()
+        {
+            InitializeComponent();
+        }
+
+        private void FrDanhSachBill_Load(object sender, EventArgs e)
+        {
+            // Load danh sách nhân viên vào ComboBox
+            LoadDanhSachNhanVien();
+
+            // Thiết lập DateTimePicker
+            dtpTuNgay.Value = DateTime.Now.AddMonths(-1);
+            dtpDenNgay.Value = DateTime.Now;
+
+            // Thiết lập ComboBox mặc định
+            cboCaLam.SelectedIndex = 0;
+            cboLoaiBill.SelectedIndex = 0;
+
+            // Load danh sách bill
+            LoadDanhSachBill();
+        }
+
+        /// <summary>
+        /// Load danh sách nhân viên vào ComboBox
+        /// </summary>
+        private void LoadDanhSachNhanVien()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string sql = "SELECT MANV, TENNV FROM NHANVIEN_ ORDER BY TENNV";
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    // Thêm dòng "Tất cả"
+                    DataRow rowAll = dt.NewRow();
+                    rowAll["MANV"] = "";
+                    rowAll["TENNV"] = "-- Tất cả nhân viên --";
+                    dt.Rows.InsertAt(rowAll, 0);
+
+                    cboNhanVien.DataSource = dt;
+                    cboNhanVien.DisplayMember = "TENNV";
+                    cboNhanVien.ValueMember = "MANV";
+                    cboNhanVien.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải danh sách nhân viên: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Load danh sách bill theo điều kiện lọc
+        /// </summary>
+        private void LoadDanhSachBill()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Xây dựng câu query với điều kiện lọc
+                    string sql = @"
+                        SELECT 
+                            B.MASOBILL AS [Mã Bill],
+                            B.NGAYLAPBILL AS [Ngày Lập],
+                            CASE 
+                                WHEN DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) >= 6 AND DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) < 14 THEN N'Ca Sáng'
+                                WHEN DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) >= 14 AND DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) < 22 THEN N'Ca Chiều'
+                                ELSE N'Ca Đêm'
+                            END AS [Ca Làm],
+                            N.TENNV AS [Nhân Viên],
+                            K.TENKH AS [Khách Hàng],
+                            K.SDTKH AS [Số ĐT],
+                            B.LOAIBILL AS [Loại Bill],
+                            CASE 
+                                WHEN B.MAPTTT = 'TM' THEN N'Tiền mặt'
+                                WHEN B.MAPTTT = 'CK' THEN N'Chuyển khoản'
+                                ELSE N'Khác'
+                            END AS [Hình Thức TT],
+                            (SELECT SUM(CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100))
+                             FROM CHITIETBILL CT
+                             INNER JOIN SANPHAM S ON CT.MASP = S.MASP
+                             INNER JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                             WHERE CT.MASOBILL = B.MASOBILL) AS [Tổng Tiền],
+                            (SELECT SUM(CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100)) * 0.10
+                             FROM CHITIETBILL CT
+                             INNER JOIN SANPHAM S ON CT.MASP = S.MASP
+                             INNER JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                             WHERE CT.MASOBILL = B.MASOBILL) AS [VAT],
+                            (SELECT SUM(CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100)) * 1.10
+                             FROM CHITIETBILL CT
+                             INNER JOIN SANPHAM S ON CT.MASP = S.MASP
+                             INNER JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                             WHERE CT.MASOBILL = B.MASOBILL) AS [Tổng Thanh Toán],
+                            B.KHOASO AS [Khóa Sổ]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        WHERE CAST(B.NGAYLAPBILL AS DATE) BETWEEN @TuNgay AND @DenNgay";
+
+                    // Thêm điều kiện lọc theo nhân viên
+                    if (cboNhanVien.SelectedValue != null && !string.IsNullOrEmpty(cboNhanVien.SelectedValue.ToString()))
+                    {
+                        sql += " AND B.MANV = @MANV";
+                    }
+
+                    // Thêm điều kiện lọc theo ca làm
+                    if (cboCaLam.SelectedIndex > 0)
+                    {
+                        switch (cboCaLam.SelectedIndex)
+                        {
+                            case 1: // Ca Sáng
+                                sql += " AND DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) >= 6 AND DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) < 14";
+                                break;
+                            case 2: // Ca Chiều
+                                sql += " AND DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) >= 14 AND DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) < 22";
+                                break;
+                            case 3: // Ca Đêm
+                                sql += " AND (DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) >= 22 OR DATEPART(HOUR, CAST(B.NGAYLAPBILL AS DATETIME)) < 6)";
+                                break;
+                        }
+                    }
+
+                    // Thêm điều kiện lọc theo loại bill
+                    if (cboLoaiBill.SelectedIndex > 0)
+                    {
+                        sql += " AND B.LOAIBILL = @LoaiBill";
+                    }
+
+                    // Thêm điều kiện tìm kiếm
+                    if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                    {
+                        sql += " AND (B.MASOBILL LIKE @TimKiem OR K.TENKH LIKE @TimKiem OR K.SDTKH LIKE @TimKiem)";
+                    }
+
+                    sql += " ORDER BY B.NGAYLAPBILL DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    if (cboNhanVien.SelectedValue != null && !string.IsNullOrEmpty(cboNhanVien.SelectedValue.ToString()))
+                    {
+                        cmd.Parameters.AddWithValue("@MANV", cboNhanVien.SelectedValue.ToString());
+                    }
+
+                    if (cboLoaiBill.SelectedIndex > 0)
+                    {
+                        cmd.Parameters.AddWithValue("@LoaiBill", cboLoaiBill.Text);
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                    {
+                        cmd.Parameters.AddWithValue("@TimKiem", "%" + txtTimKiem.Text.Trim() + "%");
+                    }
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    dgvDanhSachBill.DataSource = dt;
+
+                    // Format DataGridView
+                    FormatDataGridView();
+
+                    // Cập nhật thống kê
+                    CapNhatThongKe(dt);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải danh sách bill: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Format DataGridView
+        /// </summary>
+        private void FormatDataGridView()
+        {
+            if (dgvDanhSachBill.Columns.Count > 0)
+            {
+                // Định dạng cột tiền
+                dgvDanhSachBill.Columns["Tổng Tiền"].DefaultCellStyle.Format = "N0";
+                dgvDanhSachBill.Columns["Tổng Tiền"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+                dgvDanhSachBill.Columns["VAT"].DefaultCellStyle.Format = "N0";
+                dgvDanhSachBill.Columns["VAT"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+                dgvDanhSachBill.Columns["Tổng Thanh Toán"].DefaultCellStyle.Format = "N0";
+                dgvDanhSachBill.Columns["Tổng Thanh Toán"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvDanhSachBill.Columns["Tổng Thanh Toán"].DefaultCellStyle.ForeColor = Color.Red;
+                dgvDanhSachBill.Columns["Tổng Thanh Toán"].DefaultCellStyle.Font = new Font(dgvDanhSachBill.Font, FontStyle.Bold);
+
+                // Định dạng cột ngày
+                dgvDanhSachBill.Columns["Ngày Lập"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                dgvDanhSachBill.Columns["Ngày Lập"].Width = 150;
+
+                // Ẩn cột Khóa Sổ
+                if (dgvDanhSachBill.Columns["Khóa Sổ"] != null)
+                {
+                    dgvDanhSachBill.Columns["Khóa Sổ"].Visible = false;
+                }
+
+                // Auto size columns
+                dgvDanhSachBill.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                dgvDanhSachBill.Columns["Mã Bill"].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+                dgvDanhSachBill.Columns["Mã Bill"].Width = 150;
+
+                dgvDanhSachBill.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+                dgvDanhSachBill.MultiSelect = false;
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật thống kê
+        /// </summary>
+        private void CapNhatThongKe(DataTable dt)
+        {
+            int tongSoBill = dt.Rows.Count;
+            double tongDoanhThu = 0;
+
+            foreach (DataRow row in dt.Rows)
+            {
+                if (row["Tổng Thanh Toán"] != DBNull.Value)
+                {
+                    tongDoanhThu += Convert.ToDouble(row["Tổng Thanh Toán"]);
+                }
+            }
+
+            lblTongSoBill.Text = "Tổng số bill: " + tongSoBill.ToString("N0");
+            lblTongDoanhThu.Text = "Tổng doanh thu: " + tongDoanhThu.ToString("N0") + " VNĐ";
+        }
+
+        /// <summary>
+        /// Nút Lọc
+        /// </summary>
+        private void btnLoc_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachBill();
+        }
+
+        /// <summary>
+        /// Nút Reset bộ lọc
+        /// </summary>
+        private void btnResetLoc_Click(object sender, EventArgs e)
+        {
+            dtpTuNgay.Value = DateTime.Now.AddMonths(-1);
+            dtpDenNgay.Value = DateTime.Now;
+            cboNhanVien.SelectedIndex = 0;
+            cboCaLam.SelectedIndex = 0;
+            cboLoaiBill.SelectedIndex = 0;
+            txtTimKiem.Text = "";
+            LoadDanhSachBill();
+        }
+
+        /// <summary>
+        /// Nút Xem Chi Tiết
+        /// </summary>
+        private void btnXemChiTiet_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachBill.SelectedRows.Count > 0)
+            {
+                string maBill = dgvDanhSachBill.SelectedRows[0].Cells["Mã Bill"].Value.ToString();
+                FrChiTietBill frChiTiet = new FrChiTietBill(maBill);
+                frChiTiet.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn bill để xem chi tiết!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        /// <summary>
+        /// Nút In Lại Bill
+        /// </summary>
+        private void btnInLaiBill_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachBill.SelectedRows.Count > 0)
+            {
+                string maBill = dgvDanhSachBill.SelectedRows[0].Cells["Mã Bill"].Value.ToString();
+                FrInBill frInBill = new FrInBill(maBill);
+                frInBill.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn bill để in!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        /// <summary>
+        /// Nút Hủy Bill
+        /// </summary>
+        private void btnHuyBill_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachBill.SelectedRows.Count > 0)
+            {
+                string maBill = dgvDanhSachBill.SelectedRows[0].Cells["Mã Bill"].Value.ToString();
+
+                DialogResult result = MessageBox.Show(
+                    "Bạn có chắc chắn muốn hủy bill " + maBill + "?\n\nLưu ý: Bill đã hủy không thể khôi phục!",
+                    "Xác nhận hủy bill",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Yes)
+                {
+                    HuyBill(maBill);
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn bill để hủy!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        /// <summary>
+        /// Hủy bill
+        /// </summary>
+        private void HuyBill(string maBill)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    SqlTransaction transaction = conn.BeginTransaction();
+
+                    try
+                    {
+                        // Xóa chi tiết bill
+                        string sqlDeleteChiTiet = "DELETE FROM CHITIETBILL WHERE MASOBILL = @MASOBILL";
+                        SqlCommand cmdDeleteChiTiet = new SqlCommand(sqlDeleteChiTiet, conn, transaction);
+                        cmdDeleteChiTiet.Parameters.AddWithValue("@MASOBILL", maBill);
+                        cmdDeleteChiTiet.ExecuteNonQuery();
+
+                        // Xóa bill chính
+                        string sqlDeleteBill = "DELETE FROM DMBILL WHERE MASOBILL = @MASOBILL";
+                        SqlCommand cmdDeleteBill = new SqlCommand(sqlDeleteBill, conn, transaction);
+                        cmdDeleteBill.Parameters.AddWithValue("@MASOBILL", maBill);
+                        cmdDeleteBill.ExecuteNonQuery();
+
+                        // Xóa bút toán liên quan (nếu có)
+                        string sqlDeleteButToan = "DELETE FROM BUTTOAN WHERE MACT = @MACT";
+                        SqlCommand cmdDeleteButToan = new SqlCommand(sqlDeleteButToan, conn, transaction);
+                        cmdDeleteButToan.Parameters.AddWithValue("@MACT", "CT" + maBill);
+                        cmdDeleteButToan.ExecuteNonQuery();
+
+                        // Xóa chứng từ (nếu có)
+                        string sqlDeleteChungTu = "DELETE FROM CHUNGTU WHERE MACT = @MACT";
+                        SqlCommand cmdDeleteChungTu = new SqlCommand(sqlDeleteChungTu, conn, transaction);
+                        cmdDeleteChungTu.Parameters.AddWithValue("@MACT", "CT" + maBill);
+                        cmdDeleteChungTu.ExecuteNonQuery();
+
+                        transaction.Commit();
+                        MessageBox.Show("Đã hủy bill thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        // Refresh danh sách
+                        LoadDanhSachBill();
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show("Lỗi khi hủy bill: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Nút Xuất Excel
+        /// </summary>
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                SaveFileDialog saveDialog = new SaveFileDialog();
+                saveDialog.Filter = "Excel Files|*.xlsx";
+                saveDialog.Title = "Xuất danh sách bill ra Excel";
+                saveDialog.FileName = "DanhSachBill_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".xlsx";
+
+                if (saveDialog.ShowDialog() == DialogResult.OK)
+                {
+                    // Xuất Excel (cần cài thư viện EPPlus hoặc ClosedXML)
+                    MessageBox.Show("Chức năng xuất Excel đang được phát triển!\n\nVui lòng cài đặt thư viện EPPlus hoặc ClosedXML.", 
+                        "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi xuất Excel: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Double click vào dòng để xem chi tiết
+        /// </summary>
+        private void dgvDanhSachBill_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                btnXemChiTiet_Click(sender, e);
+            }
+        }
+
+        /// <summary>
+        /// Tìm kiếm khi nhấn Enter
+        /// </summary>
+        private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
+        {
+       

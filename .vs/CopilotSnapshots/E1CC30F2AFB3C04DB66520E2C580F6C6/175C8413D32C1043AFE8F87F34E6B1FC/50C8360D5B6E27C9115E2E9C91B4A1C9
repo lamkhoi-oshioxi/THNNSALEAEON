@@ -1,0 +1,488 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrNhapXuatTonKho : Form
+    {
+        string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        private DataTable dtTonKho = new DataTable();
+        private string cheDo = "TON"; // TON, NHAP
+
+        public FrNhapXuatTonKho()
+        {
+            InitializeComponent();
+        }
+
+        private void FrNhapXuatTonKho_Load(object sender, EventArgs e)
+        {
+            try
+            {
+                // M?c ??nh hi?n th? t?n kho
+                btnXemTonKho_Click(sender, e);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i khi t?i d? li?u: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// LOAD T?N KHO - S? D?NG B?NG TONHANG HI?N T?I
+        /// </summary>
+        private void LoadTonKho()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    // Query ??n gi?n - L?y t? b?ng TONHANG hi?n có
+                    string sql = @"
+                        SELECT 
+                            T.MAKHO,
+                            T.MASP,
+                            S.TENSP,
+                            T.SLTON,
+                            S.DONGIABAN,
+                            CAST(CAST(T.SLTON AS DECIMAL(18,2)) * S.DONGIABAN AS DECIMAL(18,2)) AS GIATRI
+                        FROM TONHANG T
+                        INNER JOIN SANPHAM S ON T.MASP = S.MASP
+                        ORDER BY T.MAKHO, S.TENSP";
+
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    dtTonKho.Clear();
+                    da.Fill(dtTonKho);
+
+                    dgvMain.DataSource = dtTonKho;
+
+                    // ??nh d?ng c?t
+                    if (dgvMain.Columns.Count > 0)
+                    {
+                        dgvMain.Columns["MAKHO"].HeaderText = "Mã kho";
+                        dgvMain.Columns["MAKHO"].Width = 100;
+                        dgvMain.Columns["MASP"].HeaderText = "Mã SP";
+                        dgvMain.Columns["MASP"].Width = 100;
+                        dgvMain.Columns["TENSP"].HeaderText = "Tên s?n ph?m";
+                        dgvMain.Columns["TENSP"].Width = 300;
+                        dgvMain.Columns["SLTON"].HeaderText = "S? l??ng t?n";
+                        dgvMain.Columns["SLTON"].Width = 120;
+                        dgvMain.Columns["DONGIABAN"].HeaderText = "??n giá";
+                        dgvMain.Columns["DONGIABAN"].DefaultCellStyle.Format = "N0";
+                        dgvMain.Columns["DONGIABAN"].Width = 120;
+                        dgvMain.Columns["GIATRI"].HeaderText = "Giá tr? t?n";
+                        dgvMain.Columns["GIATRI"].DefaultCellStyle.Format = "N0";
+                        dgvMain.Columns["GIATRI"].Width = 150;
+                    }
+
+                    // Tính t?ng giá tr?
+                    decimal tongGiaTri = 0;
+                    foreach (DataRow row in dtTonKho.Rows)
+                    {
+                        if (row["GIATRI"] != DBNull.Value)
+                        {
+                            tongGiaTri += Convert.ToDecimal(row["GIATRI"]);
+                        }
+                    }
+                    lblTongGiaTri.Text = $"T?ng giá tr? t?n kho: {tongGiaTri:N0} VN?";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i load t?n kho: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// XEM PHI?U TR? HÀNG CH? NH?P KHO
+        /// </summary>
+        private void LoadPhieuTraChoNhap()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    // L?y danh sách phi?u tr? hàng (PTH)
+                    string sql = @"
+                        SELECT 
+                            CT.MACT AS MaPhieu,
+                            CT.NGAYCT AS NgayLap,
+                            CT.SOCT AS SoPhieu,
+                            CT.DIENGIAI,
+                            CTCT.MASP,
+                            SP.TENSP,
+                            CTCT.SOLUONG,
+                            CTCT.DONGIA
+                        FROM CHUNGTU CT
+                        INNER JOIN CHITIETCT CTCT ON CT.MACT = CTCT.MACT
+                        INNER JOIN SANPHAM SP ON CTCT.MASP = SP.MASP
+                        WHERE CT.MALOAICT = 'PTH'
+                        ORDER BY CT.NGAYCT DESC";
+
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    dgvMain.DataSource = dt;
+
+                    // ??nh d?ng c?t
+                    if (dgvMain.Columns.Count > 0)
+                    {
+                        dgvMain.Columns["MaPhieu"].HeaderText = "Mã phi?u";
+                        dgvMain.Columns["NgayLap"].HeaderText = "Ngày l?p";
+                        dgvMain.Columns["NgayLap"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                        dgvMain.Columns["SoPhieu"].HeaderText = "S? phi?u";
+                        dgvMain.Columns["DIENGIAI"].HeaderText = "Di?n gi?i";
+                        dgvMain.Columns["DIENGIAI"].Width = 250;
+                        dgvMain.Columns["MASP"].HeaderText = "Mã SP";
+                        dgvMain.Columns["TENSP"].HeaderText = "Tên SP";
+                        dgvMain.Columns["TENSP"].Width = 250;
+                        dgvMain.Columns["SOLUONG"].HeaderText = "SL Tr?";
+                        dgvMain.Columns["DONGIA"].HeaderText = "??n giá";
+                        dgvMain.Columns["DONGIA"].DefaultCellStyle.Format = "N0";
+                    }
+
+                    lblTongGiaTri.Text = $"T?ng s? phi?u tr? hàng: {dt.Rows.Count}";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i load phi?u tr?: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// NH?P KHO T? PHI?U TR? HÀNG - C?p nh?t b?ng TONHANG
+        /// </summary>
+        private void NhapKhoTuPhieuTra()
+        {
+            if (dgvMain.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Vui lòng ch?n dòng c?n nh?p kho!", "Thông báo", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataGridViewRow row = dgvMain.SelectedRows[0];
+            string maPhieu = row.Cells["MaPhieu"].Value.ToString();
+            string maSP = row.Cells["MASP"].Value.ToString();
+            string tenSP = row.Cells["TENSP"].Value.ToString();
+            double soLuong = Convert.ToDouble(row.Cells["SOLUONG"].Value);
+
+            // Form nh?p mã kho ??n gi?n
+            Form frmInput = new Form();
+            frmInput.Text = "Nh?p mã kho";
+            frmInput.Size = new Size(400, 180);
+            frmInput.StartPosition = FormStartPosition.CenterParent;
+            frmInput.FormBorderStyle = FormBorderStyle.FixedDialog;
+            frmInput.MaximizeBox = false;
+            frmInput.MinimizeBox = false;
+
+            Label lblMaKho = new Label();
+            lblMaKho.Text = "Nh?p mã kho c?n nh?p hàng vào:";
+            lblMaKho.Location = new Point(20, 20);
+            lblMaKho.AutoSize = true;
+
+            TextBox txtMaKho = new TextBox();
+            txtMaKho.Location = new Point(20, 50);
+            txtMaKho.Size = new Size(340, 25);
+            txtMaKho.Text = "KHO001";
+
+            Button btnOK = new Button();
+            btnOK.Text = "OK";
+            btnOK.Location = new Point(180, 90);
+            btnOK.Size = new Size(80, 35);
+            btnOK.DialogResult = DialogResult.OK;
+
+            Button btnCancel = new Button();
+            btnCancel.Text = "H?y";
+            btnCancel.Location = new Point(280, 90);
+            btnCancel.Size = new Size(80, 35);
+            btnCancel.DialogResult = DialogResult.Cancel;
+
+            frmInput.Controls.Add(lblMaKho);
+            frmInput.Controls.Add(txtMaKho);
+            frmInput.Controls.Add(btnOK);
+            frmInput.Controls.Add(btnCancel);
+            frmInput.AcceptButton = btnOK;
+            frmInput.CancelButton = btnCancel;
+
+            if (frmInput.ShowDialog() != DialogResult.OK || string.IsNullOrEmpty(txtMaKho.Text))
+                return;
+
+            string maKho = txtMaKho.Text.Trim();
+
+            // Xác nh?n
+            DialogResult result = MessageBox.Show(
+                $"XÁC NH?N NH?P KHO?\n\n" +
+                $"Mã phi?u: {maPhieu}\n" +
+                $"S?n ph?m: {tenSP}\n" +
+                $"S? l??ng: {soLuong}\n" +
+                $"Kho: {maKho}\n\n" +
+                $"Thao tác này s? t?ng t?n kho!",
+                "Xác nh?n nh?p kho",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (result != DialogResult.Yes)
+                return;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                SqlTransaction transaction = conn.BeginTransaction();
+
+                try
+                {
+                    // Ki?m tra t?n kho ?ã có ch?a
+                    string sqlCheck = "SELECT COUNT(*) FROM TONHANG WHERE MAKHO = @MAKHO AND MASP = @MASP";
+                    
+                    int count = 0;
+                    using (SqlCommand cmd = new SqlCommand(sqlCheck, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                        cmd.Parameters.AddWithValue("@MASP", maSP);
+                        count = (int)cmd.ExecuteScalar();
+                    }
+
+                    if (count > 0)
+                    {
+                        // C?P NH?T - T?ng t?n kho (SLTON là char nên ph?i convert)
+                        string sqlUpdate = @"
+                            UPDATE TONHANG 
+                            SET SLTON = CAST(CAST(SLTON AS DECIMAL(18,2)) + @SOLUONG AS NVARCHAR(10))
+                            WHERE MAKHO = @MAKHO AND MASP = @MASP";
+
+                        using (SqlCommand cmd = new SqlCommand(sqlUpdate, conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@SOLUONG", soLuong);
+                            cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                            cmd.Parameters.AddWithValue("@MASP", maSP);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                    else
+                    {
+                        // THÊM M?I
+                        string sqlInsert = @"
+                            INSERT INTO TONHANG (MAKHO, MASP, SLTON)
+                            VALUES (@MAKHO, @MASP, @SLTON)";
+
+                        using (SqlCommand cmd = new SqlCommand(sqlInsert, conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                            cmd.Parameters.AddWithValue("@MASP", maSP);
+                            cmd.Parameters.AddWithValue("@SLTON", soLuong.ToString("0.00"));
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    transaction.Commit();
+
+                    MessageBox.Show(
+                        $"? NH?P KHO THÀNH CÔNG!\n\n" +
+                        $"Mã phi?u: {maPhieu}\n" +
+                        $"Kho: {maKho}\n" +
+                        $"S?n ph?m: {tenSP}\n" +
+                        $"S? l??ng: {soLuong}\n\n" +
+                        $"T?n kho ?ã ???c c?p nh?t!",
+                        "Thành công",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+
+                    // Load l?i t?n kho
+                    btnXemTonKho_Click(null, null);
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    MessageBox.Show("L?i khi nh?p kho: " + ex.Message, "L?i", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// TÌM KI?M T?N KHO
+        /// </summary>
+        private void TimKiemTonKho()
+        {
+            string tuKhoa = txtTimKiem.Text.Trim().ToUpper();
+
+            if (string.IsNullOrEmpty(tuKhoa))
+            {
+                LoadTonKho();
+                return;
+            }
+
+            DataView dv = dtTonKho.DefaultView;
+            dv.RowFilter = string.Format(
+                "TENSP LIKE '%{0}%' OR MASP LIKE '%{0}%' OR MAKHO LIKE '%{0}%'",
+                tuKhoa.Replace("'", "''")
+            );
+            
+            dgvMain.DataSource = dv.ToTable();
+            
+            lblTongGiaTri.Text = $"Tìm th?y: {dv.Count} s?n ph?m";
+        }
+
+        // ==================== CÁC S? KI?N NÚT B?M ====================
+
+        private void btnXemTonKho_Click(object sender, EventArgs e)
+        {
+            cheDo = "TON";
+            lblTieuDe.Text = "XEM T?N KHO";
+            
+            // Hi?n panel tìm ki?m, ?n panel nh?p xu?t
+            panelTimKiem.Visible = true;
+            panelNhapXuat.Visible = false;
+            
+            LoadTonKho();
+        }
+
+        private void btnPhieuNhap_Click(object sender, EventArgs e)
+        {
+            cheDo = "NHAP";
+            lblTieuDe.Text = "DANH SÁCH PHI?U TR? HÀNG";
+            
+            // ?n panel tìm ki?m, hi?n panel nh?p
+            panelTimKiem.Visible = false;
+            panelNhapXuat.Visible = true;
+            lblChucNang.Text = "?? Ch?n dòng phi?u tr? c?n nh?p kho, sau ?ó nh?n nút NH?P KHO";
+            btnThucHien.Text = "NH?P KHO";
+            
+            // ?n các control không dùng
+            cboKho.Visible = false;
+            label2.Visible = false;
+            cboSanPham.Visible = false;
+            label3.Visible = false;
+            txtSoLuong.Visible = false;
+            label4.Visible = false;
+            
+            LoadPhieuTraChoNhap();
+        }
+
+        private void btnXuatKho_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show(
+                "?? CH?C N?NG XU?T KHO\n\n" +
+                "Xu?t kho t? ??ng khi l?p Bill bán hàng (Fr7BILL).\n\n" +
+                "N?u c?n xu?t kho th? công, vui lòng:\n" +
+                "1. Vào form Qu?n lý T?n kho\n" +
+                "2. C?p nh?t tr?c ti?p vào b?ng TONHANG",
+                "Thông báo",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+        }
+
+        private void btnThucHien_Click(object sender, EventArgs e)
+        {
+            if (cheDo == "NHAP")
+            {
+                NhapKhoTuPhieuTra();
+            }
+        }
+
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            TimKiemTonKho();
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            txtTimKiem.Text = "";
+            LoadTonKho();
+        }
+
+        private void btnBaoCao_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // M? form báo cáo (n?u có)
+                MessageBox.Show(
+                    "?? BÁO CÁO T?N KHO\n\n" +
+                    "D? li?u hi?n t?i ?ang hi?n th? trên b?ng.\n\n" +
+                    "B?n có th?:\n" +
+                    "- Copy d? li?u t? b?ng\n" +
+                    "- Ho?c xu?t Excel (tính n?ng ?ang phát tri?n)",
+                    "Báo cáo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void btnThoat_Click(object sender, EventArgs e)
+        {
+            DialogResult chon = MessageBox.Show(
+                "Thoát toàn b? ch??ng trình (Yes/No)?", 
+                "Xác nh?n",
+                MessageBoxButtons.YesNo, 
+                MessageBoxIcon.Question
+            );
+            
+            if (chon == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+
+        private void dgvMain_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || cheDo != "TON")
+                return;
+
+            try
+            {
+                DataGridViewRow row = dgvMain.Rows[e.RowIndex];
+                string maSP = row.Cells["MASP"].Value.ToString();
+                string tenSP = row.Cells["TENSP"].Value.ToString();
+                string maKho = row.Cells["MAKHO"].Value.ToString();
+                string slTon = row.Cells["SLTON"].Value.ToString();
+                decimal donGia = Convert.ToDecimal(row.Cells["DONGIABAN"].Value);
+                decimal giaTri = Convert.ToDecimal(row.Cells["GIATRI"].Value);
+
+                MessageBox.Show(
+                    $"?? CHI TI?T T?N KHO\n\n" +
+                    $"Kho: {maKho}\n" +
+                    $"Mã SP: {maSP}\n" +
+                    $"Tên SP: {tenSP}\n" +
+                    $"S? l??ng t?n: {slTon}\n" +
+                    $"??n giá: {donGia:N0} VN?\n" +
+                    $"Giá tr?: {giaTri:N0} VN?",
+                    "Thông tin",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}

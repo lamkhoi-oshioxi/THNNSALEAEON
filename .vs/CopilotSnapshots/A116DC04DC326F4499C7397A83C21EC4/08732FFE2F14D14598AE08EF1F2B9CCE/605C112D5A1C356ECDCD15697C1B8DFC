@@ -1,0 +1,379 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+using Microsoft.Reporting.WinForms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Form Danh Sách Phi?u Thu
+    /// Hi?n th? danh sách phi?u thu và xu?t s? qu? ti?n m?t/chuy?n kho?n
+    /// </summary>
+    public partial class FrDanhSachPhieuThu : Form
+    {
+        private const string CONNECTION_STRING = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+        private DataTable dtPhieuThu = new DataTable();
+
+        public FrDanhSachPhieuThu()
+        {
+            InitializeComponent();
+        }
+
+        private void FrDanhSachPhieuThu_Load(object sender, EventArgs e)
+        {
+            // Ap dung font va text tieng Viet khong dau
+            VietnameseFormHelper.ApplyVietnameseFont(this);
+            VietnameseFormHelper.SetupFrDanhSachPhieuThu(this);
+            
+            dtpTuNgay.Value = DateTime.Today.AddMonths(-1);
+            dtpDenNgay.Value = DateTime.Today;
+            LoadDanhSachPhieuThu();
+        }
+
+        /// <summary>
+        /// Load danh sách phi?u thu theo ngày
+        /// </summary>
+        private void LoadDanhSachPhieuThu()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+
+                    // Query l?y danh sách phi?u thu (ch?ng t? lo?i PT)
+                    string sql = @"
+                        SELECT 
+                            ROW_NUMBER() OVER (ORDER BY CT.NGAYCT DESC, CT.MACT DESC) AS [STT],
+                            CT.MACT AS [Ma chung tu],
+                            CT.SOCT AS [So phieu thu],
+                            CT.NGAYCT AS [Ngay lap],
+                            CT.DIENGIAI AS [Dien giai],
+                            CASE 
+                                WHEN EXISTS (
+                                    SELECT 1 FROM BUTTOAN B 
+                                    WHERE B.MACT = CT.MACT 
+                                    AND B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1'
+                                ) THEN N'Tien mat'
+                                WHEN EXISTS (
+                                    SELECT 1 FROM BUTTOAN B 
+                                    WHERE B.MACT = CT.MACT 
+                                    AND B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '2'
+                                ) THEN N'Chuyen khoan'
+                                ELSE N'Khac'
+                            END AS [Hinh thuc],
+                            ISNULL((
+                                SELECT SUM(B.SOTIEN) 
+                                FROM BUTTOAN B 
+                                WHERE B.MACT = CT.MACT
+                            ), 0) AS [Tong tien],
+                            (
+                                SELECT TOP 1 B.TKCO01 + B.TKCO02 + B.TKCO03
+                                FROM BUTTOAN B 
+                                WHERE B.MACT = CT.MACT
+                            ) AS [TK Co]
+                        FROM CHUNGTU CT
+                        WHERE CT.MALOAICT = 'PT'
+                            AND CT.NGAYCT BETWEEN @TuNgay AND @DenNgay
+                        ORDER BY CT.NGAYCT DESC, CT.MACT DESC";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    dtPhieuThu.Clear();
+                    da.Fill(dtPhieuThu);
+
+                    dgvPhieuThu.DataSource = dtPhieuThu;
+
+                    // Format các c?t
+                    if (dgvPhieuThu.Columns["Tong tien"] != null)
+                        dgvPhieuThu.Columns["Tong tien"].DefaultCellStyle.Format = "N0";
+                    if (dgvPhieuThu.Columns["Ngay lap"] != null)
+                        dgvPhieuThu.Columns["Ngay lap"].DefaultCellStyle.Format = "dd/MM/yyyy";
+
+                    // Tính t?ng
+                    CapNhatThongKe();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Loi khi tai danh sach phieu thu: " + ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// C?p nh?t th?ng kê t?ng h?p
+        /// </summary>
+        private void CapNhatThongKe()
+        {
+            double tongTienMat = 0;
+            double tongChuyenKhoan = 0;
+            int soPhieuTM = 0;
+            int soPhieuCK = 0;
+
+            foreach (DataRow row in dtPhieuThu.Rows)
+            {
+                string hinhThuc = row["Hinh thuc"].ToString();
+                double tien = Convert.ToDouble(row["Tong tien"]);
+
+                if (hinhThuc == "Tien mat")
+                {
+                    tongTienMat += tien;
+                    soPhieuTM++;
+                }
+                else if (hinhThuc == "Chuyen khoan")
+                {
+                    tongChuyenKhoan += tien;
+                    soPhieuCK++;
+                }
+            }
+
+            lblTongPhieuValue.Text = dtPhieuThu.Rows.Count.ToString() + " phieu";
+            lblTongTienMatValue.Text = tongTienMat.ToString("N0") + " VND (" + soPhieuTM + " phieu)";
+            lblTongChuyenKhoanValue.Text = tongChuyenKhoan.ToString("N0") + " VND (" + soPhieuCK + " phieu)";
+            lblTongTienValue.Text = (tongTienMat + tongChuyenKhoan).ToString("N0") + " VND";
+        }
+
+        /// <summary>
+        /// Tìm ki?m theo ngày
+        /// </summary>
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachPhieuThu();
+        }
+
+        /// <summary>
+        /// Làm m?i danh sách
+        /// </summary>
+        private void btnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachPhieuThu();
+        }
+
+        /// <summary>
+        /// Xu?t s? qu? ti?n m?t ra báo cáo (gi?ng Frnhatkychung)
+        /// </summary>
+        private void btnXuatSoQuyTienMat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // T?o form báo cáo
+                Form frmReport = new Form();
+                frmReport.Text = "So Quy Tien Mat";
+                frmReport.Size = new System.Drawing.Size(1024, 768);
+                frmReport.StartPosition = FormStartPosition.CenterScreen;
+
+                // T?o ReportViewer
+                ReportViewer reportViewer = new ReportViewer();
+                reportViewer.Dock = DockStyle.Fill;
+                reportViewer.LocalReport.ReportEmbeddedResource = "THNNSALEAEON.Reportnhatkychung.rdlc";
+
+                // L?y d? li?u s? qu? ti?n m?t
+                DataTable dtSoQuyTM = LayDuLieuSoQuyTienMat();
+
+                if (dtSoQuyTM.Rows.Count == 0)
+                {
+                    MessageBox.Show("Khong co du lieu so quy tien mat de xuat!", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // C?u hình ReportDataSource
+                ReportDataSource reportDataSource = new ReportDataSource("DataSet1", dtSoQuyTM);
+                reportViewer.LocalReport.DataSources.Clear();
+                reportViewer.LocalReport.DataSources.Add(reportDataSource);
+
+                // Hi?n th? báo cáo
+                frmReport.Controls.Add(reportViewer);
+                reportViewer.RefreshReport();
+                frmReport.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Loi khi xuat so quy tien mat: " + ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Xu?t s? qu? chuy?n kho?n ra báo cáo (gi?ng Frnhatkychung)
+        /// </summary>
+        private void btnXuatSoQuyChuyenKhoan_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // T?o form báo cáo
+                Form frmReport = new Form();
+                frmReport.Text = "So Quy Chuyen Khoan";
+                frmReport.Size = new System.Drawing.Size(1024, 768);
+                frmReport.StartPosition = FormStartPosition.CenterScreen;
+
+                // T?o ReportViewer
+                ReportViewer reportViewer = new ReportViewer();
+                reportViewer.Dock = DockStyle.Fill;
+                reportViewer.LocalReport.ReportEmbeddedResource = "THNNSALEAEON.Reportnhatkychung.rdlc";
+
+                // L?y d? li?u s? qu? chuy?n kho?n
+                DataTable dtSoQuyCK = LayDuLieuSoQuyChuyenKhoan();
+
+                if (dtSoQuyCK.Rows.Count == 0)
+                {
+                    MessageBox.Show("Khong co du lieu so quy chuyen khoan de xuat!", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // C?u hình ReportDataSource
+                ReportDataSource reportDataSource = new ReportDataSource("DataSet1", dtSoQuyCK);
+                reportViewer.LocalReport.DataSources.Clear();
+                reportViewer.LocalReport.DataSources.Add(reportDataSource);
+
+                // Hi?n th? báo cáo
+                frmReport.Controls.Add(reportViewer);
+                reportViewer.RefreshReport();
+                frmReport.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Loi khi xuat so quy chuyen khoan: " + ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// L?y d? li?u s? qu? ti?n m?t (TK 111)
+        /// </summary>
+        private DataTable LayDuLieuSoQuyTienMat()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("MABT", typeof(string));
+            dt.Columns.Add("MACT", typeof(string));
+            dt.Columns.Add("NOIDUNG", typeof(string));
+            dt.Columns.Add("TKNO01", typeof(string));
+            dt.Columns.Add("TKCO01", typeof(string));
+            dt.Columns.Add("MATKCT", typeof(string));
+            dt.Columns.Add("SOLUONG", typeof(double));
+            dt.Columns.Add("SOTIEN", typeof(double));
+
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    string sql = @"
+                        SELECT 
+                            B.MABT,
+                            B.MACT,
+                            B.NOIDUNG,
+                            B.TKNO01 + B.TKNO02 + B.TKNO03 AS TKNO01,
+                            B.TKCO01 + B.TKCO02 + B.TKCO03 AS TKCO01,
+                            B.MATKCT,
+                            B.SOLUONG,
+                            B.SOTIEN
+                        FROM BUTTOAN B
+                        INNER JOIN CHUNGTU CT ON B.MACT = CT.MACT
+                        WHERE 
+                            (
+                                (B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '1') OR 
+                                (B.TKCO01 = '1' AND B.TKCO02 = '1' AND B.TKCO03 = '1')
+                            )
+                            AND CT.NGAYCT BETWEEN @TuNgay AND @DenNgay
+                        ORDER BY CT.NGAYCT, B.MABT";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    da.Fill(dt);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi l?y d? li?u s? qu? ti?n m?t: " + ex.Message);
+                }
+            }
+
+            return dt;
+        }
+
+        /// <summary>
+        /// L?y d? li?u s? qu? chuy?n kho?n (TK 112)
+        /// </summary>
+        private DataTable LayDuLieuSoQuyChuyenKhoan()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("MABT", typeof(string));
+            dt.Columns.Add("MACT", typeof(string));
+            dt.Columns.Add("NOIDUNG", typeof(string));
+            dt.Columns.Add("TKNO01", typeof(string));
+            dt.Columns.Add("TKCO01", typeof(string));
+            dt.Columns.Add("MATKCT", typeof(string));
+            dt.Columns.Add("SOLUONG", typeof(double));
+            dt.Columns.Add("SOTIEN", typeof(double));
+
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    string sql = @"
+                        SELECT 
+                            B.MABT,
+                            B.MACT,
+                            B.NOIDUNG,
+                            B.TKNO01 + B.TKNO02 + B.TKNO03 AS TKNO01,
+                            B.TKCO01 + B.TKCO02 + B.TKCO03 AS TKCO01,
+                            B.MATKCT,
+                            B.SOLUONG,
+                            B.SOTIEN
+                        FROM BUTTOAN B
+                        INNER JOIN CHUNGTU CT ON B.MACT = CT.MACT
+                        WHERE 
+                            (
+                                (B.TKNO01 = '1' AND B.TKNO02 = '1' AND B.TKNO03 = '2') OR 
+                                (B.TKCO01 = '1' AND B.TKCO02 = '1' AND B.TKCO03 = '2')
+                            )
+                            AND CT.NGAYCT BETWEEN @TuNgay AND @DenNgay
+                        ORDER BY CT.NGAYCT, B.MABT";
+
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@TuNgay", dtpTuNgay.Value.Date);
+                    cmd.Parameters.AddWithValue("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1));
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    da.Fill(dt);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("L?i khi l?y d? li?u s? qu? chuy?n kho?n: " + ex.Message);
+                }
+            }
+
+            return dt;
+        }
+
+        /// <summary>
+        /// Xu?t Excel
+        /// </summary>
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            if (dtPhieuThu.Rows.Count == 0)
+            {
+                MessageBox.Show("Khong co du lieu de xuat!", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string title = $"DANH SACH PHIEU THU\nTu ngay {dtpTuNgay.Value:dd/MM/yyyy} den ngay {dtpDenNgay.Value:dd/MM/yyyy}";
+            ExcelExportHelper.ExportToExcel(dtPhieuThu, "DanhSachPhieuThu", "Phieu Thu", title);
+        }
+
+        /// <summary>
+        /// ?óng form
+        /// </summary>
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

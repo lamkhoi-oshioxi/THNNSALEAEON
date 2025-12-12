@@ -1,0 +1,376 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrPhieuThuTienMat : Form
+    {
+        private string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        public FrPhieuThuTienMat()
+        {
+            InitializeComponent();
+        }
+
+        private void FrPhieuThuTienMat_Load(object sender, EventArgs e)
+        {
+            // Thiết lập ngày mặc định
+            dtpNgayThu.Value = DateTime.Now;
+
+            // Load danh sách bill tiền mặt chưa thu
+            LoadDanhSachBillChuaThu();
+        }
+
+        /// <summary>
+        /// Load danh sách bill tiền mặt chưa thu
+        /// </summary>
+        private void LoadDanhSachBillChuaThu()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    
+                    // Query bill tiền mặt chưa có chứng từ thanh toán (MACT131)
+                    string sql = @"
+                        SELECT 
+                            B.MASOBILL AS [Chọn],
+                            B.MASOBILL AS [Mã Bill],
+                            B.NGAYLAPBILL AS [Ngày Lập],
+                            K.TENKH AS [Khách Hàng],
+                            K.SDTKH AS [Số ĐT],
+                            N.TENNV AS [Nhân Viên],
+                            (SELECT SUM(CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100)) * 1.10
+                             FROM CHITIETBILL CT
+                             INNER JOIN SANPHAM S ON CT.MASP = S.MASP
+                             INNER JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                             WHERE CT.MASOBILL = B.MASOBILL) AS [Tổng Tiền],
+                            CASE 
+                                WHEN EXISTS (
+                                    SELECT 1 FROM CHUNGTU CT2 
+                                    WHERE CT2.MACT = 'MACT131' + B.MASOBILL
+                                ) 
+                                THEN N'Đã thu'
+                                ELSE N'Chưa thu'
+                            END AS [Trạng Thái]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        WHERE B.MAPTTT = 'TM' 
+                        AND NOT EXISTS (
+                            SELECT 1 FROM CHUNGTU CT2 
+                            WHERE CT2.MACT = 'MACT131' + B.MASOBILL
+                        )
+                        ORDER BY B.NGAYLAPBILL DESC";
+
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    dgvBillChuaThu.DataSource = dt;
+
+                    // Format DataGridView
+                    FormatDataGridView();
+
+                    // Cập nhật tổng tiền
+                    CapNhatTongTien();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải danh sách bill: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Format DataGridView
+        /// </summary>
+        private void FormatDataGridView()
+        {
+            if (dgvBillChuaThu.Columns.Count > 0)
+            {
+                // Thêm checkbox column nếu chưa có
+                if (dgvBillChuaThu.Columns["Chọn"].GetType() != typeof(DataGridViewCheckBoxColumn))
+                {
+                    DataGridViewCheckBoxColumn checkBoxColumn = new DataGridViewCheckBoxColumn();
+                    checkBoxColumn.HeaderText = "Chọn";
+                    checkBoxColumn.Name = "colCheck";
+                    checkBoxColumn.Width = 50;
+                    dgvBillChuaThu.Columns.Insert(0, checkBoxColumn);
+                }
+
+                // Ẩn cột Chọn cũ
+                if (dgvBillChuaThu.Columns["Chọn"] != null)
+                {
+                    dgvBillChuaThu.Columns["Chọn"].Visible = false;
+                }
+
+                // Format cột tiền
+                dgvBillChuaThu.Columns["Tổng Tiền"].DefaultCellStyle.Format = "N0";
+                dgvBillChuaThu.Columns["Tổng Tiền"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                dgvBillChuaThu.Columns["Tổng Tiền"].DefaultCellStyle.ForeColor = Color.Red;
+                dgvBillChuaThu.Columns["Tổng Tiền"].DefaultCellStyle.Font = new Font(dgvBillChuaThu.Font, FontStyle.Bold);
+
+                // Format cột ngày
+                dgvBillChuaThu.Columns["Ngày Lập"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                dgvBillChuaThu.Columns["Ngày Lập"].Width = 150;
+
+                dgvBillChuaThu.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                dgvBillChuaThu.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật tổng tiền
+        /// </summary>
+        private void CapNhatTongTien()
+        {
+            double tongTien = 0;
+            int soBillChon = 0;
+
+            foreach (DataGridViewRow row in dgvBillChuaThu.Rows)
+            {
+                if (row.Cells["colCheck"].Value != null && (bool)row.Cells["colCheck"].Value == true)
+                {
+                    soBillChon++;
+                    if (row.Cells["Tổng Tiền"].Value != DBNull.Value)
+                    {
+                        tongTien += Convert.ToDouble(row.Cells["Tổng Tiền"].Value);
+                    }
+                }
+            }
+
+            lblSoBillChon.Text = "Số bill đã chọn: " + soBillChon.ToString();
+            lblTongTienThu.Text = "Tổng tiền thu: " + tongTien.ToString("N0") + " VNĐ";
+        }
+
+        /// <summary>
+        /// Checkbox cell click
+        /// </summary>
+        private void dgvBillChuaThu_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.ColumnIndex == dgvBillChuaThu.Columns["colCheck"].Index && e.RowIndex >= 0)
+            {
+                dgvBillChuaThu.CommitEdit(DataGridViewDataErrorContexts.Commit);
+                CapNhatTongTien();
+            }
+        }
+
+        /// <summary>
+        /// Checkbox value changed
+        /// </summary>
+        private void dgvBillChuaThu_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.ColumnIndex == dgvBillChuaThu.Columns["colCheck"].Index && e.RowIndex >= 0)
+            {
+                CapNhatTongTien();
+            }
+        }
+
+        /// <summary>
+        /// Chọn tất cả
+        /// </summary>
+        private void btnChonTatCa_Click(object sender, EventArgs e)
+        {
+            foreach (DataGridViewRow row in dgvBillChuaThu.Rows)
+            {
+                row.Cells["colCheck"].Value = true;
+            }
+            CapNhatTongTien();
+        }
+
+        /// <summary>
+        /// Bỏ chọn tất cả
+        /// </summary>
+        private void btnBoChonTatCa_Click(object sender, EventArgs e)
+        {
+            foreach (DataGridViewRow row in dgvBillChuaThu.Rows)
+            {
+                row.Cells["colCheck"].Value = false;
+            }
+            CapNhatTongTien();
+        }
+
+        /// <summary>
+        /// Lập phiếu thu
+        /// </summary>
+        private void btnLapPhieuThu_Click(object sender, EventArgs e)
+        {
+            // Kiểm tra có bill nào được chọn không
+            bool coChon = false;
+            foreach (DataGridViewRow row in dgvBillChuaThu.Rows)
+            {
+                if (row.Cells["colCheck"].Value != null && (bool)row.Cells["colCheck"].Value == true)
+                {
+                    coChon = true;
+                    break;
+                }
+            }
+
+            if (!coChon)
+            {
+                MessageBox.Show("Vui lòng chọn ít nhất một bill để lập phiếu thu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Xác nhận lập phiếu thu
+            DialogResult result = MessageBox.Show(
+                "Bạn có chắc chắn muốn lập phiếu thu cho các bill đã chọn?",
+                "Xác nhận",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                LapPhieuThu();
+            }
+        }
+
+        /// <summary>
+        /// Xử lý lập phiếu thu - Ghi nhận vào TK 131
+        /// </summary>
+        private void LapPhieuThu()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    SqlTransaction transaction = conn.BeginTransaction();
+
+                    try
+                    {
+                        List<string> danhSachMaBill = new List<string>();
+                        double tongTien = 0;
+
+                        // Lấy danh sách bill đã chọn
+                        foreach (DataGridViewRow row in dgvBillChuaThu.Rows)
+                        {
+                            if (row.Cells["colCheck"].Value != null && (bool)row.Cells["colCheck"].Value == true)
+                            {
+                                string maBill = row.Cells["Mã Bill"].Value.ToString();
+                                double tienBill = Convert.ToDouble(row.Cells["Tổng Tiền"].Value);
+
+                                danhSachMaBill.Add(maBill);
+                                tongTien += tienBill;
+
+                                // Tạo mã chứng từ
+                                string maChungTu = "MACT131" + maBill;
+
+                                // Insert vào bảng CHUNGTU
+                                string sqlInsertCT = @"
+                                    INSERT INTO CHUNGTU (MACT, NGAYCT, NOIDUNG, MATKCT)
+                                    VALUES (@MACT, @NGAYCT, @NOIDUNG, '131')";
+
+                                SqlCommand cmdCT = new SqlCommand(sqlInsertCT, conn, transaction);
+                                cmdCT.Parameters.AddWithValue("@MACT", maChungTu);
+                                cmdCT.Parameters.AddWithValue("@NGAYCT", dtpNgayThu.Value.Date);
+                                cmdCT.Parameters.AddWithValue("@NOIDUNG", 
+                                    "Thu tiền mặt Bill " + maBill + " - " + txtNguoiThu.Text +
+                                    (string.IsNullOrEmpty(txtGhiChu.Text) ? "" : " - " + txtGhiChu.Text));
+                                cmdCT.ExecuteNonQuery();
+
+                                // Nợ TK 111 (Tiền mặt) / Có TK 131 (Phải thu khách hàng)
+                                // Insert bút toán Nợ TK 111
+                                string sqlBTNo = @"
+                                    INSERT INTO BUTTOAN (MABT, MACT, MATKCT, NOIDUNG, TKNO01, TKCO01, SOLUONG, SOTIEN)
+                                    VALUES (@MABT, @MACT, '131', @NOIDUNG, '111', '131', 0, @SOTIEN)";
+
+                                SqlCommand cmdBTNo = new SqlCommand(sqlBTNo, conn, transaction);
+                                cmdBTNo.Parameters.AddWithValue("@MABT", "BT" + maChungTu);
+                                cmdBTNo.Parameters.AddWithValue("@MACT", maChungTu);
+                                cmdBTNo.Parameters.AddWithValue("@NOIDUNG", 
+                                    "Thu tiền mặt Bill " + maBill + " - " + txtNguoiThu.Text);
+                                cmdBTNo.Parameters.AddWithValue("@SOTIEN", tienBill);
+                                cmdBTNo.ExecuteNonQuery();
+                            }
+                        }
+
+                        transaction.Commit();
+
+                        MessageBox.Show(
+                            "Đã lập phiếu thu thành công cho " + danhSachMaBill.Count + " bill!\n\n" +
+                            "Tổng tiền: " + tongTien.ToString("N0") + " VNĐ\n\n" +
+                            "Định khoản:\n" +
+                            "Nợ TK 111 (Tiền mặt): " + tongTien.ToString("N0") + " VNĐ\n" +
+                            "Có TK 131 (Phải thu KH): " + tongTien.ToString("N0") + " VNĐ",
+                            "Thành công",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+
+                        // Refresh danh sách
+                        LoadDanhSachBillChuaThu();
+
+                        // Clear form
+                        txtNguoiThu.Clear();
+                        txtGhiChu.Clear();
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show("Lỗi khi lập phiếu thu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// In phiếu thu
+        /// </summary>
+        private void btnInPhieuThu_Click(object sender, EventArgs e)
+        {
+            // Kiểm tra có bill nào được chọn không
+            bool coChon = false;
+            string maBillDauTien = "";
+
+            foreach (DataGridViewRow row in dgvBillChuaThu.Rows)
+            {
+                if (row.Cells["colCheck"].Value != null && (bool)row.Cells["colCheck"].Value == true)
+                {
+                    coChon = true;
+                    maBillDauTien = row.Cells["Mã Bill"].Value.ToString();
+                    break;
+                }
+            }
+
+            if (!coChon)
+            {
+                MessageBox.Show("Vui lòng chọn ít nhất một bill để in phiếu thu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Mở form in phiếu thu
+            FrInPhieuThu frInPhieu = new FrInPhieuThu(maBillDauTien, "TM");
+            frInPhieu.ShowDialog();
+        }
+
+        /// <summary>
+        /// Làm mới
+        /// </summary>
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            LoadDanhSachBillChuaThu();
+        }
+
+        /// <summary>
+        /// Đóng form
+        /// </summary>
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

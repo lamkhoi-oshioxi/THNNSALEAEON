@@ -1,0 +1,262 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        // HỆ THỐNG Menu
+        private void đăngNhậpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr1DANGNHAP fr = new Fr1DANGNHAP();
+            fr.ShowDialog(this);
+        }
+
+        private void đăngXuấtToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Bạn có chắc chắn muốn đăng xuất?", 
+                "Xác nhận đăng xuất", 
+                MessageBoxButtons.YesNo, 
+                MessageBoxIcon.Question);
+            
+            if (result == DialogResult.Yes)
+            {
+                // Đóng form hiện tại và quay về form đăng nhập
+                this.Hide();
+                Fr1DANGNHAP fr = new Fr1DANGNHAP();
+                fr.ShowDialog();
+                this.Close();
+            }
+        }
+
+        private void phânQuyềnToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Phân Quyền đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void saoLưuPhụcHồiToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Sao lưu và Phục hồi đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void thoátToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Bạn có chắc chắn muốn thoát ứng dụng?", 
+                "Xác nhận thoát", 
+                MessageBoxButtons.YesNo, 
+                MessageBoxIcon.Question);
+            
+            if (result == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+
+        // DANH MỤC Menu
+        private void dANHMỤCToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);
+        }
+
+        private void nhânViênToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr3NHANVIEN fr = new Fr3NHANVIEN();
+            fr.ShowDialog(this);
+        }
+
+        private void kháchHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr4KHACHHANG fr = new Fr4KHACHHANG();   
+            fr.ShowDialog(this);
+        }
+
+        private void nhàCungCấpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr6DMNCC fr = new Fr6DMNCC();
+            fr.ShowDialog(this);
+        }
+
+        private void hàngHóaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);
+        }
+
+        private void tồnKhoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrTonKhoSanPham fr = new FrTonKhoSanPham();
+            fr.ShowDialog(this);
+        }
+
+        private void sốDưĐầuKỳToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Số dư đầu kỳ đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void khoHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Kho Hàng đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        // Tài khoản submenu
+        private void tàiKhoảnC1ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Tài khoản C1 đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void tàiKhoảnC2ToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Fr5TaiKhoanC1 fr = new Fr5TaiKhoanC1();
+            fr.ShowDialog(this);
+        }
+
+        private void tàiKhoảnChiTiếtToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Tài khoản chi tiết đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        // CHỨNG TỪ Menu
+        private void phếuTínhTiềnBILLToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr7BILL fr = new Fr7BILL();
+            fr.ShowDialog(this);
+        }
+
+        private void phiếuTrảHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr10PHIEUTRAHANG fr = new Fr10PHIEUTRAHANG();
+            fr.ShowDialog();
+        }
+
+        private void phiếuNhậpKhoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            F11Timphieuthcs fr = new F11Timphieuthcs();
+            fr.ShowDialog(this);
+        }
+
+        private void phiếuChiToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Phiếu Chi đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void bútToánTổngHợpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr9buttoan fr9Buttoan = new Fr9buttoan();
+            fr9Buttoan.ShowDialog(this);
+        }
+
+        // BÁO CÁO Menu
+        private void sổNhậtKýToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Frnhatkychung fr = new Frnhatkychung();
+            fr.ShowDialog(this);
+        }
+
+        private void nhậpXuấtTồnKhoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrTonKhoSanPham fr = new FrTonKhoSanPham();
+            fr.ShowDialog(this);
+        }
+
+        private void sổCáiToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Sổ Cái đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void doanhThuToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Báo cáo Doanh Thu đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void chiPhíToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Chức năng Báo cáo Chi Phí đang được phát triển!", 
+                "Thông báo", 
+                MessageBoxButtons.OK, 
+                MessageBoxIcon.Information);
+        }
+
+        private void chứngTừToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Formbaocao fr = new Formbaocao();
+            fr.ShowDialog(this);
+        }
+
+        private void sảnPhẩmToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);   
+        }
+
+        // TÌM KIẾM Menu
+        private void phiếuTínhTiềnBillToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FrDanhSachBill fr = new FrDanhSachBill();
+            fr.ShowDialog(this);
+        }
+
+        private void phiếuYêuCầuTrảHàngToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr10PHIEUTRAHANG fr = new Fr10PHIEUTRAHANG();
+            fr.ShowDialog(this);
+        }
+
+        private void phiếuNhậpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            F11Timphieuthcs fr = new F11Timphieuthcs();
+            fr.ShowDialog(this);    
+        }
+
+        private void sảnPhẩmToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Fr2QLSP fr = new Fr2QLSP();
+            fr.ShowDialog(this);
+        }
+
+        // Other events
+        private void label1_Click(object sender, EventArgs e)
+        {
+            // Empty event handler
+        }
+    }
+}

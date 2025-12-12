@@ -1,0 +1,278 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrChiTietPhieuTraNhapKho : Form
+    {
+        private SqlConnection conn;
+        private string connectionString = "Data Source=.\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Integrated Security=True";
+        private string maSoBill;
+
+        public FrChiTietPhieuTraNhapKho(string maSoBill)
+        {
+            InitializeComponent();
+            conn = new SqlConnection(connectionString);
+            this.maSoBill = maSoBill;
+        }
+
+        private void FrChiTietPhieuTraNhapKho_Load(object sender, EventArgs e)
+        {
+            LoadThongTinPhieu();
+            LoadChiTietSanPham();
+            LoadDanhSachKho();
+        }
+
+        private void LoadThongTinPhieu()
+        {
+            try
+            {
+                string query = @"
+                    SELECT 
+                        b.MASOBILL,
+                        b.NGAYLAPBILL,
+                        k.TENKH,
+                        k.SDTKH,
+                        n.TENNV,
+                        b.LOAIBILL
+                    FROM DMBILL b
+                    INNER JOIN KHACHHANG k ON b.MAKH = k.MAKH
+                    INNER JOIN NHANVIEN_ n ON b.MANV = n.MANV
+                    WHERE b.MASOBILL = @MaSoBill";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@MaSoBill", maSoBill);
+                
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+                
+                if (reader.Read())
+                {
+                    txtMaBill.Text = reader["MASOBILL"].ToString();
+                    dtpNgayLap.Value = Convert.ToDateTime(reader["NGAYLAPBILL"]);
+                    txtKhachHang.Text = reader["TENKH"].ToString();
+                    txtNhanVien.Text = reader["TENNV"].ToString();
+                    txtLoaiBill.Text = reader["LOAIBILL"].ToString();
+                }
+                
+                reader.Close();
+                conn.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tải thông tin phiếu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (conn.State == ConnectionState.Open) conn.Close();
+            }
+        }
+
+        private void LoadChiTietSanPham()
+        {
+            try
+            {
+                string query = @"
+                    SELECT 
+                        ct.MASP,
+                        sp.TENSP,
+                        sp.DVTINH,
+                        ct.SOLUONG,
+                        sp.DONGIABAN,
+                        g.PHANTRAMGIAM,
+                        (ct.SOLUONG * sp.DONGIABAN) AS THANHTIEN,
+                        (ct.SOLUONG * sp.DONGIABAN * (1 - ISNULL(g.PHANTRAMGIAM, 0) / 100)) AS THANHTIEN_SAU_GIAM
+                    FROM CHITIETBILL ct
+                    INNER JOIN SANPHAM sp ON ct.MASP = sp.MASP
+                    LEFT JOIN GIAMGIA g ON ct.MAGG = g.MAGG
+                    WHERE ct.MASOBILL = @MaSoBill";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                da.SelectCommand.Parameters.AddWithValue("@MaSoBill", maSoBill);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvChiTiet.DataSource = dt;
+
+                // Format columns
+                if (dgvChiTiet.Columns.Count > 0)
+                {
+                    dgvChiTiet.Columns["MASP"].HeaderText = "Mã SP";
+                    dgvChiTiet.Columns["TENSP"].HeaderText = "Tên sản phẩm";
+                    dgvChiTiet.Columns["DVTINH"].HeaderText = "ĐVT";
+                    dgvChiTiet.Columns["SOLUONG"].HeaderText = "Số lượng";
+                    dgvChiTiet.Columns["DONGIABAN"].HeaderText = "Đơn giá";
+                    dgvChiTiet.Columns["PHANTRAMGIAM"].HeaderText = "Giảm giá %";
+                    dgvChiTiet.Columns["THANHTIEN"].HeaderText = "Thành tiền";
+                    dgvChiTiet.Columns["THANHTIEN_SAU_GIAM"].HeaderText = "Thành tiền sau giảm";
+
+                    dgvChiTiet.Columns["DONGIABAN"].DefaultCellStyle.Format = "N0";
+                    dgvChiTiet.Columns["THANHTIEN"].DefaultCellStyle.Format = "N0";
+                    dgvChiTiet.Columns["THANHTIEN_SAU_GIAM"].DefaultCellStyle.Format = "N0";
+                }
+
+                // Tính tổng
+                decimal tongTien = 0;
+                foreach (DataRow row in dt.Rows)
+                {
+                    tongTien += Convert.ToDecimal(row["THANHTIEN_SAU_GIAM"]);
+                }
+                lblTongTien.Text = $"Tổng tiền: {tongTien:N0} VNĐ";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tải chi tiết: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadDanhSachKho()
+        {
+            try
+            {
+                string query = "SELECT MAKHO, TENKHO FROM KHOHANG";
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+
+                cboKho.DataSource = dt;
+                cboKho.DisplayMember = "TENKHO";
+                cboKho.ValueMember = "MAKHO";
+                cboKho.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi tải danh sách kho: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnNhapKho_Click(object sender, EventArgs e)
+        {
+            if (cboKho.SelectedIndex == -1)
+            {
+                MessageBox.Show("Vui lòng chọn kho nhập!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult result = MessageBox.Show(
+                "Bạn có chắc chắn muốn nhập kho các sản phẩm này?\nSau khi nhập kho, phiếu sẽ được khóa và không thể chỉnh sửa.",
+                "Xác nhận",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                NhapKhoHangTra();
+            }
+        }
+
+        private void NhapKhoHangTra()
+        {
+            SqlTransaction transaction = null;
+            try
+            {
+                conn.Open();
+                transaction = conn.BeginTransaction();
+
+                string maKho = cboKho.SelectedValue.ToString();
+
+                // Lấy danh sách sản phẩm trong phiếu trả
+                string queryChiTiet = @"
+                    SELECT ct.MASP, ct.SOLUONG 
+                    FROM CHITIETBILL ct
+                    WHERE ct.MASOBILL = @MaSoBill";
+
+                SqlCommand cmdChiTiet = new SqlCommand(queryChiTiet, conn, transaction);
+                cmdChiTiet.Parameters.AddWithValue("@MaSoBill", maSoBill);
+                SqlDataReader reader = cmdChiTiet.ExecuteReader();
+
+                DataTable dtSanPham = new DataTable();
+                dtSanPham.Load(reader);
+                reader.Close();
+
+                // Cập nhật tồn kho cho từng sản phẩm
+                foreach (DataRow row in dtSanPham.Rows)
+                {
+                    string maSP = row["MASP"].ToString();
+                    float soLuong = Convert.ToSingle(row["SOLUONG"]);
+
+                    // Kiểm tra xem sản phẩm đã tồn tại trong kho chưa
+                    string queryCheck = @"
+                        SELECT COUNT(*) 
+                        FROM TONHANG 
+                        WHERE MAKHO = @MaKho AND MASP = @MaSP";
+
+                    SqlCommand cmdCheck = new SqlCommand(queryCheck, conn, transaction);
+                    cmdCheck.Parameters.AddWithValue("@MaKho", maKho);
+                    cmdCheck.Parameters.AddWithValue("@MaSP", maSP);
+                    int count = (int)cmdCheck.ExecuteScalar();
+
+                    if (count > 0)
+                    {
+                        // Cập nhật số lượng tồn (cộng thêm)
+                        string queryUpdate = @"
+                            UPDATE TONHANG 
+                            SET SLTON = CAST(CAST(SLTON AS FLOAT) + @SoLuong AS CHAR(10))
+                            WHERE MAKHO = @MaKho AND MASP = @MaSP";
+
+                        SqlCommand cmdUpdate = new SqlCommand(queryUpdate, conn, transaction);
+                        cmdUpdate.Parameters.AddWithValue("@MaKho", maKho);
+                        cmdUpdate.Parameters.AddWithValue("@MaSP", maSP);
+                        cmdUpdate.Parameters.AddWithValue("@SoLuong", soLuong);
+                        cmdUpdate.ExecuteNonQuery();
+                    }
+                    else
+                    {
+                        // Thêm mới bản ghi tồn kho
+                        string queryInsert = @"
+                            INSERT INTO TONHANG (MAKHO, MASP, SLTON)
+                            VALUES (@MaKho, @MaSP, @SoLuong)";
+
+                        SqlCommand cmdInsert = new SqlCommand(queryInsert, conn, transaction);
+                        cmdInsert.Parameters.AddWithValue("@MaKho", maKho);
+                        cmdInsert.Parameters.AddWithValue("@MaSP", maSP);
+                        cmdInsert.Parameters.AddWithValue("@SoLuong", soLuong.ToString());
+                        cmdInsert.ExecuteNonQuery();
+                    }
+                }
+
+                // Cập nhật trạng thái bill - khóa sổ
+                string queryUpdateBill = @"
+                    UPDATE DMBILL 
+                    SET KHOASO = 1 
+                    WHERE MASOBILL = @MaSoBill";
+
+                SqlCommand cmdUpdateBill = new SqlCommand(queryUpdateBill, conn, transaction);
+                cmdUpdateBill.Parameters.AddWithValue("@MaSoBill", maSoBill);
+                cmdUpdateBill.ExecuteNonQuery();
+
+                transaction.Commit();
+                MessageBox.Show("Nhập kho thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                if (transaction != null)
+                {
+                    transaction.Rollback();
+                }
+                MessageBox.Show("Lỗi nhập kho: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (conn.State == ConnectionState.Open)
+                {
+                    conn.Close();
+                }
+            }
+        }
+
+        private void btnXemTonKho_Click(object sender, EventArgs e)
+        {
+            FrTonKhoSanPham frTonKho = new FrTonKhoSanPham();
+            frTonKho.ShowDialog();
+        }
+
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

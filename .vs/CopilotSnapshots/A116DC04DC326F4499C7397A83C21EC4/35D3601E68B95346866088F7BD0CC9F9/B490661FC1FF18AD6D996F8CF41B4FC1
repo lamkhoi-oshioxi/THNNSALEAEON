@@ -1,0 +1,222 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    /// <summary>
+    /// Form Danh sach phieu tra hang cho nhap kho
+    /// Hien thi cac bill tra hang chua duoc nhap kho
+    /// </summary>
+    public partial class FrDanhSachPhieuTraChoNhapKho : Form
+    {
+        private const string CONNECTION_STRING = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        public FrDanhSachPhieuTraChoNhapKho()
+        {
+            InitializeComponent();
+        }
+
+        private void FrDanhSachPhieuTraChoNhapKho_Load(object sender, EventArgs e)
+        {
+            // Ap dung font va text tieng Viet khong dau
+            VietnameseFormHelper.ApplyVietnameseFont(this);
+            VietnameseFormHelper.SetupFrDanhSachPhieuTraChoNhapKho(this);
+            
+            LoadDanhSachPhieuTra();
+        }
+
+        /// <summary>
+        /// Load danh sach phieu tra hang chua nhap kho
+        /// </summary>
+        private void LoadDanhSachPhieuTra()
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    // Query lay danh sach bill tra hang chua khoa so (chua nhap kho)
+                    // Lien ket voi bang LOAICT de lay ten loai chung tu
+                    // CT006 = Phieu yeu cau tra hang
+                    string query = @"
+                        SELECT 
+                            B.MASOBILL AS [Ma Bill],
+                            B.NGAYLAPBILL AS [Ngay lap],
+                            K.TENKH AS [Khach hang],
+                            N.TENNV AS [Nhan vien],
+                            LCT.TENCT AS [Loai bill],
+                            CASE 
+                                WHEN B.KHOASO = 1 THEN N'Da khoa'
+                                WHEN B.KHOASO = 0 THEN N'Chua khoa'
+                                ELSE N'Chua khoa'
+                            END AS [Trang thai],
+                            COUNT(CT.MASP) AS [So san pham],
+                            ISNULL(SUM(CT.SOLUONG), 0) AS [Tong so luong],
+                            ISNULL(SUM(CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100)), 0) AS [Tong tien]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        INNER JOIN LOAICT LCT ON B.LOAIBILL = LCT.MALOAICT
+                        LEFT JOIN CHITIETBILL CT ON B.MASOBILL = CT.MASOBILL
+                        LEFT JOIN SANPHAM S ON CT.MASP = S.MASP
+                        LEFT JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                        WHERE B.LOAIBILL = 'CT006'
+                            AND (B.KHOASO IS NULL OR B.KHOASO = 0)
+                        GROUP BY B.MASOBILL, B.NGAYLAPBILL, K.TENKH, N.TENNV, LCT.TENCT, B.KHOASO
+                        ORDER BY B.NGAYLAPBILL DESC";
+
+                    SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    
+                    dgvDanhSachPhieuTra.DataSource = dt;
+
+                    // Format cac cot
+                    FormatDataGridView();
+
+                    // Cap nhat thong ke
+                    lblTongSoPhieu.Text = $"Tong so phieu: {dt.Rows.Count}";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Loi khi tai danh sach phieu tra: " + ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Format DataGridView
+        /// </summary>
+        private void FormatDataGridView()
+        {
+            if (dgvDanhSachPhieuTra.Columns.Count > 0)
+            {
+                // Format cot ngay
+                if (dgvDanhSachPhieuTra.Columns["Ngay lap"] != null)
+                    dgvDanhSachPhieuTra.Columns["Ngay lap"].DefaultCellStyle.Format = "dd/MM/yyyy";
+
+                // Format cot tien
+                if (dgvDanhSachPhieuTra.Columns["Tong tien"] != null)
+                    dgvDanhSachPhieuTra.Columns["Tong tien"].DefaultCellStyle.Format = "N0";
+
+                // Auto size columns
+                dgvDanhSachPhieuTra.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            }
+        }
+
+        /// <summary>
+        /// Xem chi tiet phieu tra
+        /// </summary>
+        private void btnXemChiTiet_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachPhieuTra.CurrentRow != null)
+            {
+                string maSoBill = dgvDanhSachPhieuTra.CurrentRow.Cells["Ma Bill"].Value.ToString();
+                
+                // Mo form chi tiet phieu tra va nhap kho
+                FrChiTietPhieuTraNhapKho frChiTiet = new FrChiTietPhieuTraNhapKho(maSoBill);
+                frChiTiet.ShowDialog();
+                
+                // Refresh lai danh sach sau khi dong form chi tiet
+                LoadDanhSachPhieuTra();
+            }
+            else
+            {
+                MessageBox.Show("Vui long chon phieu can xem!", "Thong bao", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Lam moi danh sach
+        /// </summary>
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            txtTimKiem.Clear();
+            LoadDanhSachPhieuTra();
+        }
+
+        /// <summary>
+        /// Tim kiem phieu tra
+        /// </summary>
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            using (SqlConnection conn = new SqlConnection(CONNECTION_STRING))
+            {
+                try
+                {
+                    conn.Open();
+                    
+                    string timKiem = txtTimKiem.Text.Trim();
+                    
+                    // Query tim kiem
+                    string query = @"
+                        SELECT 
+                            B.MASOBILL AS [Ma Bill],
+                            B.NGAYLAPBILL AS [Ngay lap],
+                            K.TENKH AS [Khach hang],
+                            N.TENNV AS [Nhan vien],
+                            LCT.TENCT AS [Loai bill],
+                            CASE 
+                                WHEN B.KHOASO = 1 THEN N'Da khoa'
+                                WHEN B.KHOASO = 0 THEN N'Chua khoa'
+                                ELSE N'Chua khoa'
+                            END AS [Trang thai],
+                            COUNT(CT.MASP) AS [So san pham],
+                            ISNULL(SUM(CT.SOLUONG), 0) AS [Tong so luong],
+                            ISNULL(SUM(CT.SOLUONG * S.DONGIABAN * (1 - G.PHANTRAMGIAM / 100)), 0) AS [Tong tien]
+                        FROM DMBILL B
+                        INNER JOIN KHACHHANG K ON B.MAKH = K.MAKH
+                        INNER JOIN NHANVIEN_ N ON B.MANV = N.MANV
+                        INNER JOIN LOAICT LCT ON B.LOAIBILL = LCT.MALOAICT
+                        LEFT JOIN CHITIETBILL CT ON B.MASOBILL = CT.MASOBILL
+                        LEFT JOIN SANPHAM S ON CT.MASP = S.MASP
+                        LEFT JOIN GIAMGIA G ON CT.MAGG = G.MAGG
+                        WHERE B.LOAIBILL = 'CT006'
+                            AND (B.KHOASO IS NULL OR B.KHOASO = 0)
+                            AND (B.MASOBILL LIKE @TimKiem 
+                                OR K.TENKH LIKE @TimKiem
+                                OR N.TENNV LIKE @TimKiem)
+                        GROUP BY B.MASOBILL, B.NGAYLAPBILL, K.TENKH, N.TENNV, LCT.TENCT, B.KHOASO
+                        ORDER BY B.NGAYLAPBILL DESC";
+
+                    SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                    da.SelectCommand.Parameters.AddWithValue("@TimKiem", "%" + timKiem + "%");
+                    
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    
+                    dgvDanhSachPhieuTra.DataSource = dt;
+                    FormatDataGridView();
+                    
+                    lblTongSoPhieu.Text = $"Tong so phieu: {dt.Rows.Count}";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Loi khi tim kiem: " + ex.Message, "Loi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Double click de xem chi tiet
+        /// </summary>
+        private void dgvDanhSachPhieuTra_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                btnXemChiTiet_Click(sender, e);
+            }
+        }
+
+        /// <summary>
+        /// Dong form
+        /// </summary>
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}

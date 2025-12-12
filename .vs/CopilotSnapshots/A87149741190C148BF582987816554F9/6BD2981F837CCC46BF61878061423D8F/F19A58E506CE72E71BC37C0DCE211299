@@ -1,0 +1,202 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrTonKhoSanPham : Form
+    {
+        private SqlConnection conn;
+        private string connectionString = "Data Source=.\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Integrated Security=True";
+
+        public FrTonKhoSanPham()
+        {
+            InitializeComponent();
+            conn = new SqlConnection(connectionString);
+        }
+
+        private void FrTonKhoSanPham_Load(object sender, EventArgs e)
+        {
+            LoadDanhSachKho();
+            LoadTonKho();
+        }
+
+        private void LoadDanhSachKho()
+        {
+            try
+            {
+                string query = "SELECT MAKHO, TENKHO FROM KHOHANG";
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+
+                // Thêm dòng "T?t c?"
+                DataRow row = dt.NewRow();
+                row["MAKHO"] = "";
+                row["TENKHO"] = "-- T?t c? kho --";
+                dt.Rows.InsertAt(row, 0);
+
+                cboKho.DataSource = dt;
+                cboKho.DisplayMember = "TENKHO";
+                cboKho.ValueMember = "MAKHO";
+                cboKho.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i t?i danh sách kho: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadTonKho(string maKho = "", string timKiem = "")
+        {
+            try
+            {
+                string query = @"
+                    SELECT 
+                        th.MAKHO,
+                        k.TENKHO,
+                        th.MASP,
+                        sp.TENSP,
+                        sp.DVTINH,
+                        sp.DONGIABAN,
+                        CAST(th.SLTON AS FLOAT) AS SOLUONGTON,
+                        n.TENNHOM,
+                        ncc.TENNCC,
+                        sp.NSX,
+                        sp.HSD,
+                        CASE WHEN sp.CONHANG = 1 THEN N'Còn hàng' ELSE N'H?t hàng' END AS TRANGTHAI
+                    FROM TONHANG th
+                    INNER JOIN KHOHANG k ON th.MAKHO = k.MAKHO
+                    INNER JOIN SANPHAM sp ON th.MASP = sp.MASP
+                    LEFT JOIN NHOMSP n ON sp.MANHOM = n.MANHOM
+                    LEFT JOIN NCC ncc ON sp.MANCC = ncc.MANCC
+                    WHERE 1=1";
+
+                // L?c theo kho
+                if (!string.IsNullOrEmpty(maKho))
+                {
+                    query += " AND th.MAKHO = @MaKho";
+                }
+
+                // Tìm ki?m
+                if (!string.IsNullOrEmpty(timKiem))
+                {
+                    query += " AND (sp.MASP LIKE @TimKiem OR sp.TENSP LIKE @TimKiem)";
+                }
+
+                query += " ORDER BY k.TENKHO, sp.TENSP";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                if (!string.IsNullOrEmpty(maKho))
+                {
+                    da.SelectCommand.Parameters.AddWithValue("@MaKho", maKho);
+                }
+                if (!string.IsNullOrEmpty(timKiem))
+                {
+                    da.SelectCommand.Parameters.AddWithValue("@TimKiem", "%" + timKiem + "%");
+                }
+
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvTonKho.DataSource = dt;
+
+                // Format columns
+                if (dgvTonKho.Columns.Count > 0)
+                {
+                    dgvTonKho.Columns["MAKHO"].HeaderText = "Mã kho";
+                    dgvTonKho.Columns["TENKHO"].HeaderText = "Tên kho";
+                    dgvTonKho.Columns["MASP"].HeaderText = "Mã SP";
+                    dgvTonKho.Columns["TENSP"].HeaderText = "Tên s?n ph?m";
+                    dgvTonKho.Columns["DVTINH"].HeaderText = "?VT";
+                    dgvTonKho.Columns["DONGIABAN"].HeaderText = "??n giá";
+                    dgvTonKho.Columns["SOLUONGTON"].HeaderText = "S? l??ng t?n";
+                    dgvTonKho.Columns["TENNHOM"].HeaderText = "Nhóm SP";
+                    dgvTonKho.Columns["TENNCC"].HeaderText = "NCC";
+                    dgvTonKho.Columns["NSX"].HeaderText = "NSX";
+                    dgvTonKho.Columns["HSD"].HeaderText = "HSD";
+                    dgvTonKho.Columns["TRANGTHAI"].HeaderText = "Tr?ng thái";
+
+                    dgvTonKho.Columns["DONGIABAN"].DefaultCellStyle.Format = "N0";
+                    dgvTonKho.Columns["SOLUONGTON"].DefaultCellStyle.Format = "N2";
+                    dgvTonKho.Columns["NSX"].DefaultCellStyle.Format = "dd/MM/yyyy";
+                    dgvTonKho.Columns["HSD"].DefaultCellStyle.Format = "dd/MM/yyyy";
+                }
+
+                // Tính t?ng s? l??ng t?n
+                double tongSoLuong = 0;
+                int soMatHang = dt.Rows.Count;
+                foreach (DataRow row in dt.Rows)
+                {
+                    tongSoLuong += Convert.ToDouble(row["SOLUONGTON"]);
+                }
+
+                lblThongKe.Text = $"T?ng s? m?t hàng: {soMatHang} | T?ng s? l??ng t?n: {tongSoLuong:N2}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i t?i t?n kho: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void cboKho_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cboKho.SelectedValue != null)
+            {
+                string maKho = cboKho.SelectedValue.ToString();
+                LoadTonKho(maKho, txtTimKiem.Text.Trim());
+            }
+        }
+
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            string maKho = cboKho.SelectedValue != null ? cboKho.SelectedValue.ToString() : "";
+            LoadTonKho(maKho, txtTimKiem.Text.Trim());
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            txtTimKiem.Text = "";
+            cboKho.SelectedIndex = 0;
+            LoadTonKho();
+        }
+
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                SaveFileDialog saveDialog = new SaveFileDialog();
+                saveDialog.Filter = "Excel files (*.xlsx)|*.xlsx|All files (*.*)|*.*";
+                saveDialog.FilterIndex = 1;
+                saveDialog.RestoreDirectory = true;
+                saveDialog.FileName = $"TonKho_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                if (saveDialog.ShowDialog() == DialogResult.OK)
+                {
+                    // S? d?ng th? vi?n EPPlus ho?c ClosedXML ?? xu?t Excel
+                    // ? ?ây ch? hi?n th? thông báo
+                    MessageBox.Show("Ch?c n?ng xu?t Excel c?n cài ??t thêm th? vi?n EPPlus ho?c ClosedXML", 
+                        "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("L?i xu?t Excel: " + ex.Message, "L?i", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void txtTimKiem_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar == (char)Keys.Enter)
+            {
+                btnTimKiem_Click(sender, e);
+                e.Handled = true;
+            }
+        }
+    }
+}

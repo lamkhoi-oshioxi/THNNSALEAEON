@@ -1,0 +1,616 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace THNNSALEAEON
+{
+    public partial class FrNhapXuatTonKho : Form
+    {
+        string connectionString = "Data Source=OXI\\SQLEXPRESS;Initial Catalog=THNNSALEAEON;Persist Security Info=True;User ID=sa;Password=123;TrustServerCertificate=True";
+
+        private DataTable dtTonKho = new DataTable();
+        private DataTable dtPhieuNhap = new DataTable();
+        private DataTable dtPhieuXuat = new DataTable();
+        private string cheDo = "TON"; // TON, NHAP, XUAT
+
+        public FrNhapXuatTonKho()
+        {
+            InitializeComponent();
+        }
+
+        private void FrNhapXuatTonKho_Load(object sender, EventArgs e)
+        {
+            try
+            {
+                // Load danh sách kho
+                LoadDanhSachKho();
+
+                // Load danh sách sản phẩm
+                LoadDanhSachSanPham();
+
+                // Mặc định hiển thị tồn kho
+                LoadTonKho();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// LOAD DANH SÁCH KHO
+        /// </summary>
+        private void LoadDanhSachKho()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = "SELECT MAKHO, TENKHO FROM KHO ORDER BY MAKHO";
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    cboKho.DataSource = dt;
+                    cboKho.DisplayMember = "TENKHO";
+                    cboKho.ValueMember = "MAKHO";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi load danh sách kho: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// LOAD DANH SÁCH SẢN PHẨM
+        /// </summary>
+        private void LoadDanhSachSanPham()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = "SELECT MASP, TENSP, DONGIABAN FROM SANPHAM ORDER BY TENSP";
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    cboSanPham.DataSource = dt;
+                    cboSanPham.DisplayMember = "TENSP";
+                    cboSanPham.ValueMember = "MASP";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi load danh sách sản phẩm: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// LOAD TỒN KHO
+        /// </summary>
+        private void LoadTonKho()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            T.MAKHO,
+                            K.TENKHO,
+                            T.MASP,
+                            S.TENSP,
+                            CAST(T.SLTON AS DECIMAL(18,2)) AS SLTON,
+                            S.DONGIABAN,
+                            CAST(T.SLTON AS DECIMAL(18,2)) * S.DONGIABAN AS GIATRI
+                        FROM TONHANG T
+                        INNER JOIN KHO K ON T.MAKHO = K.MAKHO
+                        INNER JOIN SANPHAM S ON T.MASP = S.MASP
+                        ORDER BY K.TENKHO, S.TENSP";
+
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    dtTonKho.Clear();
+                    da.Fill(dtTonKho);
+
+                    dgvMain.DataSource = dtTonKho;
+
+                    // Định dạng cột
+                    if (dgvMain.Columns.Count > 0)
+                    {
+                        dgvMain.Columns["MAKHO"].HeaderText = "Mã kho";
+                        dgvMain.Columns["TENKHO"].HeaderText = "Tên kho";
+                        dgvMain.Columns["MASP"].HeaderText = "Mã SP";
+                        dgvMain.Columns["TENSP"].HeaderText = "Tên sản phẩm";
+                        dgvMain.Columns["TENSP"].Width = 250;
+                        dgvMain.Columns["SLTON"].HeaderText = "Tồn kho";
+                        dgvMain.Columns["SLTON"].DefaultCellStyle.Format = "N2";
+                        dgvMain.Columns["DONGIABAN"].HeaderText = "Đơn giá";
+                        dgvMain.Columns["DONGIABAN"].DefaultCellStyle.Format = "N0";
+                        dgvMain.Columns["GIATRI"].HeaderText = "Giá trị tồn";
+                        dgvMain.Columns["GIATRI"].DefaultCellStyle.Format = "N0";
+                    }
+
+                    // Tính tổng
+                    decimal tongGiaTri = 0;
+                    foreach (DataRow row in dtTonKho.Rows)
+                    {
+                        tongGiaTri += Convert.ToDecimal(row["GIATRI"]);
+                    }
+                    lblTongGiaTri.Text = $"Tổng giá trị tồn kho: {tongGiaTri:N0} VNĐ";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi load tồn kho: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// XEM PHIẾU NHẬP CHỜ NHẬP KHO (Từ phiếu trả hàng)
+        /// </summary>
+        private void LoadPhieuNhapChoNhap()
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT 
+                            CT.MACT,
+                            CT.MALOAICT,
+                            CT.NGAYCT,
+                            CT.SOCT,
+                            CT.DIENGIAI,
+                            ISNULL(CTCT.MASP, '') AS MASP,
+                            ISNULL(SP.TENSP, '') AS TENSP,
+                            ISNULL(CTCT.SOLUONG, 0) AS SOLUONG,
+                            CASE 
+                                WHEN EXISTS(
+                                    SELECT 1 FROM TONHANG T 
+                                    WHERE T.MAKHO = 'KHO001' 
+                                    AND T.MASP = CTCT.MASP
+                                ) THEN N'Đã nhập'
+                                ELSE N'Chờ nhập'
+                            END AS TRANGTHAI
+                        FROM CHUNGTU CT
+                        LEFT JOIN CHITIETCT CTCT ON CT.MACT = CTCT.MACT
+                        LEFT JOIN SANPHAM SP ON CTCT.MASP = SP.MASP
+                        WHERE CT.MALOAICT = 'PTH'
+                        ORDER BY CT.NGAYCT DESC";
+
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    dtPhieuNhap.Clear();
+                    da.Fill(dtPhieuNhap);
+
+                    dgvMain.DataSource = dtPhieuNhap;
+
+                    // Định dạng cột
+                    if (dgvMain.Columns.Count > 0)
+                    {
+                        dgvMain.Columns["MACT"].HeaderText = "Mã phiếu";
+                        dgvMain.Columns["MALOAICT"].HeaderText = "Loại CT";
+                        dgvMain.Columns["NGAYCT"].HeaderText = "Ngày CT";
+                        dgvMain.Columns["NGAYCT"].DefaultCellStyle.Format = "dd/MM/yyyy";
+                        dgvMain.Columns["SOCT"].HeaderText = "Số CT";
+                        dgvMain.Columns["DIENGIAI"].HeaderText = "Diễn giải";
+                        dgvMain.Columns["DIENGIAI"].Width = 200;
+                        dgvMain.Columns["MASP"].HeaderText = "Mã SP";
+                        dgvMain.Columns["TENSP"].HeaderText = "Tên SP";
+                        dgvMain.Columns["TENSP"].Width = 200;
+                        dgvMain.Columns["SOLUONG"].HeaderText = "SL";
+                        dgvMain.Columns["SOLUONG"].DefaultCellStyle.Format = "N2";
+                        dgvMain.Columns["TRANGTHAI"].HeaderText = "Trạng thái";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi load phiếu nhập: " + ex.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// NHẬP KHO TỪ PHIẾU TRẢ HÀNG
+        /// </summary>
+        private void NhapKhoTuPhieuTra(string maPhieuTra)
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                SqlTransaction transaction = conn.BeginTransaction();
+
+                try
+                {
+                    // Lấy thông tin chi tiết phiếu trả
+                    string sqlChiTiet = @"
+                        SELECT MASP, SOLUONG 
+                        FROM CHITIETCT 
+                        WHERE MACT = @MACT";
+
+                    DataTable dtChiTiet = new DataTable();
+                    using (SqlCommand cmd = new SqlCommand(sqlChiTiet, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@MACT", maPhieuTra);
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        da.Fill(dtChiTiet);
+                    }
+
+                    if (dtChiTiet.Rows.Count == 0)
+                    {
+                        MessageBox.Show("Không tìm thấy chi tiết phiếu trả!", "Thông báo", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        transaction.Rollback();
+                        return;
+                    }
+
+                    string maKho = cboKho.SelectedValue?.ToString() ?? "KHO001";
+
+                    // Cập nhật tồn kho cho từng sản phẩm
+                    foreach (DataRow row in dtChiTiet.Rows)
+                    {
+                        string maSP = row["MASP"].ToString();
+                        decimal soLuong = Convert.ToDecimal(row["SOLUONG"]);
+
+                        // Kiểm tra tồn kho đã tồn tại chưa
+                        string sqlCheck = @"
+                            SELECT COUNT(*) 
+                            FROM TONHANG 
+                            WHERE MAKHO = @MAKHO AND MASP = @MASP";
+
+                        int count = 0;
+                        using (SqlCommand cmd = new SqlCommand(sqlCheck, conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                            cmd.Parameters.AddWithValue("@MASP", maSP);
+                            count = (int)cmd.ExecuteScalar();
+                        }
+
+                        if (count > 0)
+                        {
+                            // Cập nhật tồn kho (tăng số lượng)
+                            string sqlUpdate = @"
+                                UPDATE TONHANG 
+                                SET SLTON = CAST(CAST(SLTON AS DECIMAL(18,2)) + @SOLUONG AS NVARCHAR(10))
+                                WHERE MAKHO = @MAKHO AND MASP = @MASP";
+
+                            using (SqlCommand cmd = new SqlCommand(sqlUpdate, conn, transaction))
+                            {
+                                cmd.Parameters.AddWithValue("@SOLUONG", soLuong);
+                                cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                                cmd.Parameters.AddWithValue("@MASP", maSP);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        else
+                        {
+                            // Thêm mới tồn kho
+                            string sqlInsert = @"
+                                INSERT INTO TONHANG (MAKHO, MASP, SLTON)
+                                VALUES (@MAKHO, @MASP, @SLTON)";
+
+                            using (SqlCommand cmd = new SqlCommand(sqlInsert, conn, transaction))
+                            {
+                                cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                                cmd.Parameters.AddWithValue("@MASP", maSP);
+                                cmd.Parameters.AddWithValue("@SLTON", soLuong.ToString());
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                    }
+
+                    transaction.Commit();
+
+                    MessageBox.Show(
+                        $"NHẬP KHO THÀNH CÔNG!\n\n" +
+                        $"Mã phiếu: {maPhieuTra}\n" +
+                        $"Kho: {maKho}\n" +
+                        $"Số sản phẩm: {dtChiTiet.Rows.Count}\n\n" +
+                        $"Tồn kho đã được cập nhật.",
+                        "Thành công",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+
+                    // Load lại tồn kho
+                    LoadTonKho();
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    MessageBox.Show("Lỗi khi nhập kho: " + ex.Message, "Lỗi", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// XUẤT KHO THỦ CÔNG
+        /// </summary>
+        private void XuatKho()
+        {
+            string maKho = cboKho.SelectedValue?.ToString();
+            string maSP = cboSanPham.SelectedValue?.ToString();
+
+            if (string.IsNullOrEmpty(maKho) || string.IsNullOrEmpty(maSP))
+            {
+                MessageBox.Show("Vui lòng chọn kho và sản phẩm!", "Thông báo", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!decimal.TryParse(txtSoLuong.Text, out decimal soLuong) || soLuong <= 0)
+            {
+                MessageBox.Show("Vui lòng nhập số lượng xuất hợp lệ!", "Thông báo", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                SqlTransaction transaction = conn.BeginTransaction();
+
+                try
+                {
+                    // Kiểm tra tồn kho
+                    string sqlCheck = @"
+                        SELECT CAST(SLTON AS DECIMAL(18,2)) AS SLTON
+                        FROM TONHANG 
+                        WHERE MAKHO = @MAKHO AND MASP = @MASP";
+
+                    decimal tonHienTai = 0;
+                    using (SqlCommand cmd = new SqlCommand(sqlCheck, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                        cmd.Parameters.AddWithValue("@MASP", maSP);
+                        object result = cmd.ExecuteScalar();
+
+                        if (result == null || result == DBNull.Value)
+                        {
+                            MessageBox.Show("Sản phẩm chưa có trong kho!", "Thông báo", 
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            transaction.Rollback();
+                            return;
+                        }
+
+                        tonHienTai = Convert.ToDecimal(result);
+                    }
+
+                    // Kiểm tra số lượng
+                    if (soLuong > tonHienTai)
+                    {
+                        MessageBox.Show(
+                            $"Không đủ hàng để xuất!\n\n" +
+                            $"Tồn hiện tại: {tonHienTai}\n" +
+                            $"Số lượng xuất: {soLuong}",
+                            "Thông báo",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
+                        transaction.Rollback();
+                        return;
+                    }
+
+                    // Cập nhật tồn kho (giảm số lượng)
+                    string sqlUpdate = @"
+                        UPDATE TONHANG 
+                        SET SLTON = CAST(CAST(SLTON AS DECIMAL(18,2)) - @SOLUONG AS NVARCHAR(10))
+                        WHERE MAKHO = @MAKHO AND MASP = @MASP";
+
+                    using (SqlCommand cmd = new SqlCommand(sqlUpdate, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@SOLUONG", soLuong);
+                        cmd.Parameters.AddWithValue("@MAKHO", maKho);
+                        cmd.Parameters.AddWithValue("@MASP", maSP);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+
+                    MessageBox.Show(
+                        $"XUẤT KHO THÀNH CÔNG!\n\n" +
+                        $"Kho: {maKho}\n" +
+                        $"Sản phẩm: {maSP}\n" +
+                        $"Số lượng xuất: {soLuong}\n" +
+                        $"Tồn còn: {tonHienTai - soLuong}",
+                        "Thành công",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+
+                    // Load lại tồn kho
+                    txtSoLuong.Text = "";
+                    LoadTonKho();
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    MessageBox.Show("Lỗi khi xuất kho: " + ex.Message, "Lỗi", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// TÌM KIẾM TỒN KHO
+        /// </summary>
+        private void TimKiemTonKho()
+        {
+            string tuKhoa = txtTimKiem.Text.Trim().ToLower();
+
+            if (string.IsNullOrEmpty(tuKhoa))
+            {
+                LoadTonKho();
+                return;
+            }
+
+            DataView dv = dtTonKho.DefaultView;
+            dv.RowFilter = $"TENKHO LIKE '%{tuKhoa}%' OR TENSP LIKE '%{tuKhoa}%' OR MASP LIKE '%{tuKhoa}%'";
+            dgvMain.DataSource = dv.ToTable();
+        }
+
+        // ==================== CÁC SỰ KIỆN NÚT BẤM ====================
+
+        private void btnXemTonKho_Click(object sender, EventArgs e)
+        {
+            cheDo = "TON";
+            lblTieuDe.Text = "XEM TỒN KHO";
+            
+            // Hiện panel xem tồn kho
+            panelTimKiem.Visible = true;
+            panelNhapXuat.Visible = false;
+            
+            LoadTonKho();
+        }
+
+        private void btnPhieuNhap_Click(object sender, EventArgs e)
+        {
+            cheDo = "NHAP";
+            lblTieuDe.Text = "PHIẾU TRẢ HÀNG CHỜ NHẬP KHO";
+            
+            // Hiện panel nhập kho
+            panelTimKiem.Visible = false;
+            panelNhapXuat.Visible = true;
+            lblChucNang.Text = "Chọn phiếu trả và nhấn NHẬP KHO:";
+            btnThucHien.Text = "NHẬP KHO";
+            
+            LoadPhieuNhapChoNhap();
+        }
+
+        private void btnXuatKho_Click(object sender, EventArgs e)
+        {
+            cheDo = "XUAT";
+            lblTieuDe.Text = "XUẤT KHO THỦ CÔNG";
+            
+            // Hiện panel xuất kho
+            panelTimKiem.Visible = false;
+            panelNhapXuat.Visible = true;
+            lblChucNang.Text = "Chọn kho, sản phẩm và số lượng:";
+            btnThucHien.Text = "XUẤT KHO";
+            
+            LoadTonKho();
+        }
+
+        private void btnThucHien_Click(object sender, EventArgs e)
+        {
+            if (cheDo == "NHAP")
+            {
+                // Nhập kho từ phiếu trả
+                if (dgvMain.SelectedRows.Count == 0)
+                {
+                    MessageBox.Show("Vui lòng chọn phiếu trả cần nhập kho!", "Thông báo", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DataGridViewRow row = dgvMain.SelectedRows[0];
+                string maPhieuTra = row.Cells["MACT"].Value.ToString();
+                string trangThai = row.Cells["TRANGTHAI"].Value.ToString();
+
+                if (trangThai == "Đã nhập")
+                {
+                    DialogResult result = MessageBox.Show(
+                        "Phiếu này đã được nhập kho rồi!\n\nBạn có muốn nhập lại (tăng tồn) không?",
+                        "Xác nhận",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question
+                    );
+
+                    if (result == DialogResult.No)
+                        return;
+                }
+
+                NhapKhoTuPhieuTra(maPhieuTra);
+            }
+            else if (cheDo == "XUAT")
+            {
+                // Xuất kho thủ công
+                XuatKho();
+            }
+        }
+
+        private void btnTimKiem_Click(object sender, EventArgs e)
+        {
+            TimKiemTonKho();
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+        {
+            txtTimKiem.Text = "";
+            txtSoLuong.Text = "";
+            LoadTonKho();
+        }
+
+        private void btnBaoCao_Click(object sender, EventArgs e)
+        {
+            // Xuất Excel hoặc in báo cáo
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Excel files (*.xlsx)|*.xlsx";
+                saveFileDialog.FileName = $"TonKho_{DateTime.Now:yyyyMMdd}.xlsx";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    // Code xuất Excel (cần thư viện EPPlus hoặc ClosedXML)
+                    MessageBox.Show("Chức năng xuất Excel đang được phát triển!", "Thông báo", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi xuất báo cáo: " + ex.Message);
+            }
+        }
+
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void btnThoat_Click(object sender, EventArgs e)
+        {
+            DialogResult chon = MessageBox.Show("Thoát toàn bộ chương trình (Yes/No)?", "Xác nhận",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (chon == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+
+        private void dgvMain_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && cheDo == "TON")
+            {
+                // Xem chi tiết tồn kho của sản phẩm
+                DataGridViewRow row = dgvMain.Rows[e.RowIndex];
+                string maSP = row.Cells["MASP"].Value.ToString();
+                string tenSP = row.Cells["TENSP"].Value.ToString();
+                decimal slTon = Convert.ToDecimal(row.Cells["SLTON"].Value);
+
+                MessageBox.Show(
+                    $"CHI TIẾT TỒN KHO\n\n" +
+                    $"Mã SP: {maSP}\n" +
+                    $"Tên SP: {tenSP}\n" +
+                    $"Số lượng tồn: {slTon:N2}",
+                    "Thông tin",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+        }
+    }
+}
