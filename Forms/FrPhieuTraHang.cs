@@ -549,19 +549,91 @@ namespace THNNSALEAEON
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = @"SELECT CT.MACT AS MAPTH, CT.NGAYCT AS NGAYPTH, 
-                                    CT.DIENGIAI, 
-                                    CAST(CT.SOCT AS FLOAT) AS SOTIEN,
+                    // Danh sách Phiếu Trả Hàng hiển thị: Số tiền đã có VAT
+                    string query = @"SELECT
+                                    CT.MACT AS MAPTH,
+                                    CT.NGAYCT AS NGAYPTH,
+                                    CT.DIENGIAI,
+                                    -- Tổng trước VAT (không gồm VAT) - từ BUTTOAN có TK Có = 131 và TK Nợ = 5212
+                                    ISNULL((SELECT SUM(SOTIEN) FROM BUTTOAN BT1
+                                           WHERE BT1.MACT = CT.MACT 
+                                           AND (BT1.TKNO01 = '5212' OR BT1.TKNO01 LIKE '5212%')
+                                           AND (BT1.TKCO01 = '131' OR BT1.TKCO01 LIKE '131%')), 0) AS TONGTRUOCVAT,
+                                    -- Tiền VAT (TK Có 33311 hoặc TK Nợ 33311)
+                                    ISNULL((SELECT SUM(SOTIEN) FROM BUTTOAN BT2
+                                           WHERE BT2.MACT = CT.MACT 
+                                           AND (BT2.TKNO01 = '33311' OR BT2.TKNO01 LIKE '33311%'
+                                                OR BT2.TKCO01 = '33311' OR BT2.TKCO01 LIKE '33311%')), 0) AS TIENVAT,
+                                    -- Tổng thanh toán = Tổng trước VAT + VAT (số tiền đã có VAT)
+                                    CASE 
+                                        WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT) THEN
+                                            -- Đã ghi sổ: Tính từ BUTTOAN (Trước VAT + VAT) nếu có bút toán VAT riêng
+                                            CASE 
+                                                WHEN EXISTS(SELECT 1 FROM BUTTOAN BT2 WHERE BT2.MACT = CT.MACT 
+                                                           AND (BT2.TKNO01 = '33311' OR BT2.TKNO01 LIKE '33311%'
+                                                                OR BT2.TKCO01 = '33311' OR BT2.TKCO01 LIKE '33311%')) THEN
+                                                    -- Có bút toán VAT riêng: Tổng trước VAT + VAT
+                                                    ISNULL((SELECT SUM(SOTIEN) FROM BUTTOAN BT1
+                                                           WHERE BT1.MACT = CT.MACT 
+                                                           AND (BT1.TKNO01 = '5212' OR BT1.TKNO01 LIKE '5212%')
+                                                           AND (BT1.TKCO01 = '131' OR BT1.TKCO01 LIKE '131%')), 0) +
+                                                    ISNULL((SELECT SUM(SOTIEN) FROM BUTTOAN BT2
+                                                           WHERE BT2.MACT = CT.MACT 
+                                                           AND (BT2.TKNO01 = '33311' OR BT2.TKNO01 LIKE '33311%'
+                                                                OR BT2.TKCO01 = '33311' OR BT2.TKCO01 LIKE '33311%')), 0)
+                                                ELSE
+                                                    -- Không có bút toán VAT riêng: Lấy từ CHUNGTU.SOCT và tính VAT từ bill
+                                                    CAST(CT.SOCT AS FLOAT) + 
+                                                    ISNULL((
+                                                        SELECT CAST(CT.SOCT AS FLOAT) * ISNULL(B.THUESUAT, 0) / 100
+                                                        FROM DMBILL B
+                                                        WHERE CT.DIENGIAI LIKE '%Bill: ' + B.MASOBILL + '%'
+                                                        OR CT.DIENGIAI LIKE '%Bill:' + B.MASOBILL + '%'
+                                                        OR CT.DIENGIAI LIKE '%' + B.MASOBILL + '%'
+                                                    ), CAST(CT.SOCT AS FLOAT) * 0.1) -- Mặc định VAT 10%
+                                            END
+                                        ELSE
+                                            -- Chưa ghi sổ: Lấy từ CHUNGTU.SOCT (số tiền trước VAT) và tính VAT từ bill gốc
+                                            CAST(CT.SOCT AS FLOAT) + 
+                                            ISNULL((
+                                                SELECT CAST(CT.SOCT AS FLOAT) * ISNULL(B.THUESUAT, 0) / 100
+                                                FROM DMBILL B
+                                                WHERE CT.DIENGIAI LIKE '%Bill: ' + B.MASOBILL + '%'
+                                                OR CT.DIENGIAI LIKE '%Bill:' + B.MASOBILL + '%'
+                                                OR CT.DIENGIAI LIKE '%' + B.MASOBILL + '%'
+                                            ), CAST(CT.SOCT AS FLOAT) * 0.1) -- Mặc định VAT 10% nếu không tìm thấy bill
+                                    END AS TONGTHANHTOAN,
                                     CASE WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT) 
                                          THEN N'Đã ghi sổ' ELSE N'Chưa ghi sổ' END AS TRANGTHAI
                                     FROM CHUNGTU CT
                                     WHERE CT.MALOAICT = 'TH'
-                                    ORDER BY CT.NGAYCT DESC";
+                                    ORDER BY CT.NGAYCT DESC, CT.MACT DESC";
 
                     SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();
                     adapter.Fill(dt);
                     dgvPhieuTraHang.DataSource = dt;
+
+                    // Format columns
+                    if (dgvPhieuTraHang.Columns.Contains("MAPTH")) dgvPhieuTraHang.Columns["MAPTH"].HeaderText = "Mã PTH";
+                    if (dgvPhieuTraHang.Columns.Contains("NGAYPTH")) dgvPhieuTraHang.Columns["NGAYPTH"].HeaderText = "Ngày";
+                    if (dgvPhieuTraHang.Columns.Contains("DIENGIAI")) dgvPhieuTraHang.Columns["DIENGIAI"].HeaderText = "Diễn giải";
+                    if (dgvPhieuTraHang.Columns.Contains("TONGTRUOCVAT")) 
+                    { 
+                        dgvPhieuTraHang.Columns["TONGTRUOCVAT"].HeaderText = "Trước VAT"; 
+                        dgvPhieuTraHang.Columns["TONGTRUOCVAT"].DefaultCellStyle.Format = "N0"; 
+                    }
+                    if (dgvPhieuTraHang.Columns.Contains("TIENVAT")) 
+                    { 
+                        dgvPhieuTraHang.Columns["TIENVAT"].HeaderText = "Tiền VAT"; 
+                        dgvPhieuTraHang.Columns["TIENVAT"].DefaultCellStyle.Format = "N0"; 
+                    }
+                    if (dgvPhieuTraHang.Columns.Contains("TONGTHANHTOAN")) 
+                    { 
+                        dgvPhieuTraHang.Columns["TONGTHANHTOAN"].HeaderText = "Số tiền (đã VAT)"; 
+                        dgvPhieuTraHang.Columns["TONGTHANHTOAN"].DefaultCellStyle.Format = "N0"; 
+                    }
+                    if (dgvPhieuTraHang.Columns.Contains("TRANGTHAI")) dgvPhieuTraHang.Columns["TRANGTHAI"].HeaderText = "Trạng thái";
                 }
             }
             catch (Exception ex)

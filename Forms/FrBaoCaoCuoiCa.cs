@@ -423,7 +423,7 @@ namespace THNNSALEAEON
                     "Hệ thống sẽ:\n" +
                     "1. Tổng hợp tất cả bill tiền mặt chưa khóa sổ trong ca\n" +
                     "2. Tạo Phiếu Thu tự động\n" +
-                    "3. Hạch toán Nợ 1111 / Có 1113 (hoặc 138)\n" +
+                    "3. Hạch toán Nợ 131 (Phải thu khách hàng) / Có 5111 (Doanh thu bán hàng)\n" +
                     "4. Khóa sổ các bill đã xử lý",
                     "Xác nhận lập Phiếu Thu cuối ca",
                     MessageBoxButtons.YesNo,
@@ -553,28 +553,28 @@ namespace THNNSALEAEON
                             $"Phiếu thu cuối ca - Ngày {ngayCa:dd/MM/yyyy} - Tổng hợp {dtBill.Rows.Count} bill tiền mặt");
                         cmdCT.ExecuteNonQuery();
 
-                        // Bước 5: Tìm mã tài khoản thực tế cho 1111 và 1113/138
-                        // Tìm mã tài khoản 1111 (Quỹ tiền mặt) trong TAIKHOANC1
-                        string queryTK1111 = @"
+                        // Bước 5: Tìm mã tài khoản thực tế cho 131 và 5111
+                        // Tìm mã tài khoản 131 (Phải thu khách hàng) trong TAIKHOANC1
+                        string queryTK131 = @"
                             SELECT TOP 1 MATKC1 
                             FROM TAIKHOANC1 
-                            WHERE MATKC1 = '1111' OR MATKC1 LIKE '1111%'
+                            WHERE MATKC1 = '131' OR MATKC1 LIKE '131%'
                             ORDER BY MATKC1";
 
-                        SqlCommand cmdTK1111 = new SqlCommand(queryTK1111, conn, trans);
-                        object resultTK1111 = cmdTK1111.ExecuteScalar();
-                        string tkNo = resultTK1111?.ToString() ?? "1111"; // Mặc định 1111
+                        SqlCommand cmdTK131 = new SqlCommand(queryTK131, conn, trans);
+                        object resultTK131 = cmdTK131.ExecuteScalar();
+                        string tkNo = resultTK131?.ToString() ?? "131"; // Mặc định 131
 
-                        // Tìm mã tài khoản 1113 hoặc 138 (Thu ngân tạm giữ) trong TAIKHOANC1
-                        string queryTK1113 = @"
+                        // Tìm mã tài khoản 5111 (Doanh thu bán hàng) trong TAIKHOANC1
+                        string queryTK5111 = @"
                             SELECT TOP 1 MATKC1 
                             FROM TAIKHOANC1 
-                            WHERE (MATKC1 = '1113' OR MATKC1 LIKE '1113%' OR MATKC1 = '138' OR MATKC1 LIKE '138%')
-                            ORDER BY CASE WHEN MATKC1 = '1113' THEN 1 WHEN MATKC1 LIKE '1113%' THEN 2 WHEN MATKC1 = '138' THEN 3 ELSE 4 END";
+                            WHERE MATKC1 = '5111' OR MATKC1 LIKE '5111%'
+                            ORDER BY MATKC1";
 
-                        SqlCommand cmdTK1113 = new SqlCommand(queryTK1113, conn, trans);
-                        object resultTK1113 = cmdTK1113.ExecuteScalar();
-                        string tkCo = resultTK1113?.ToString() ?? "1113"; // Mặc định 1113, ưu tiên hơn 138
+                        SqlCommand cmdTK5111 = new SqlCommand(queryTK5111, conn, trans);
+                        object resultTK5111 = cmdTK5111.ExecuteScalar();
+                        string tkCo = resultTK5111?.ToString() ?? "5111"; // Mặc định 5111
 
                         // Tìm MATKCT cho MATKCT field trong BUTTOAN (có thể null)
                         string queryTKCT = @"
@@ -591,7 +591,7 @@ namespace THNNSALEAEON
                         // Bước 6: Tạo mã BUTTOAN
                         string maBT = GenerateNewMaBT(conn, trans);
 
-                        // Bước 7: Ghi bút toán Nợ 1111 / Có 1113 (hoặc 138)
+                        // Bước 7: Ghi bút toán Nợ 131 / Có 5111
                         string queryBT = @"
                             INSERT INTO BUTTOAN (MABT, MACT, MATKCT, NOIDUNG, TKNO01, TKCO01, SOLUONG, SOTIEN)
                             VALUES (@MaBT, @MaCT, @MaTKCT, @NoiDung, @TKNo, @TKCo, @SoLuong, @SoTien)";
@@ -600,9 +600,9 @@ namespace THNNSALEAEON
                         cmdBT.Parameters.AddWithValue("@MaBT", maBT);
                         cmdBT.Parameters.AddWithValue("@MaCT", maPT);
                         cmdBT.Parameters.AddWithValue("@MaTKCT", string.IsNullOrEmpty(maTKCT) ? (object)DBNull.Value : maTKCT);
-                        cmdBT.Parameters.AddWithValue("@NoiDung", $"Nộp tiền cuối ca - {ngayCa:dd/MM/yyyy}");
-                        cmdBT.Parameters.AddWithValue("@TKNo", tkNo); // Quỹ tiền mặt (1111 hoặc tương đương)
-                        cmdBT.Parameters.AddWithValue("@TKCo", tkCo); // Thu ngân tạm giữ (1113 hoặc 138)
+                        cmdBT.Parameters.AddWithValue("@NoiDung", $"Ghi nhận doanh thu cuối ca - {ngayCa:dd/MM/yyyy}");
+                        cmdBT.Parameters.AddWithValue("@TKNo", tkNo); // Phải thu khách hàng (131)
+                        cmdBT.Parameters.AddWithValue("@TKCo", tkCo); // Doanh thu bán hàng (5111)
                         cmdBT.Parameters.AddWithValue("@SoLuong", tongSoLuong); // Tổng số lượng sản phẩm
                         cmdBT.Parameters.AddWithValue("@SoTien", tongTien);
                         cmdBT.ExecuteNonQuery();
@@ -640,7 +640,7 @@ namespace THNNSALEAEON
                             $"Ngày: {ngayCa:dd/MM/yyyy}\n" +
                             $"Số bill đã xử lý: {soBillKhoaSo}\n" +
                             $"Tổng tiền: {tongTien:N0} VNĐ\n\n" +
-                            $"Bút toán: Nợ {tkNo} / Có {tkCo}",
+                            $"Bút toán: Nợ {tkNo} (Phải thu khách hàng) / Có {tkCo} (Doanh thu bán hàng)",
                             "Thành công",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);

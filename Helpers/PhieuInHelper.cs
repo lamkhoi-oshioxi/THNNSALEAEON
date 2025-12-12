@@ -163,19 +163,24 @@ namespace THNNSALEAEON
             document.Add(new Paragraph("\n"));
 
             // Bên phải: Quyển số, Số phiếu, Tài khoản (chỉ bên phải)
+            // Nếu TK Nợ là 334 (tiền lương), không hiển thị TK Nợ/Có
             string quyenSo = "Quyển số: 01";
             string soPhieu = $"Số: {data.MaPhieu}";
-            string taiKhoanNo = $"Nợ: {(string.IsNullOrEmpty(data.TKNo) ? "334" : data.TKNo)}";
-            string taiKhoanCo = $"Có: {(string.IsNullOrEmpty(data.TKCo) ? "1111" : data.TKCo)}";
+            string tkNoValue = string.IsNullOrEmpty(data.TKNo) ? "334" : data.TKNo;
+            string tkCoValue = string.IsNullOrEmpty(data.TKCo) ? "1111" : data.TKCo;
+            bool hideTK = (tkNoValue == "334" || tkNoValue.StartsWith("334"));
             
             Paragraph rightDetailPara = new Paragraph();
             rightDetailPara.Add(new Text(quyenSo).SetFont(fontNormal));
             rightDetailPara.Add(new Text("\n"));
             rightDetailPara.Add(new Text(soPhieu).SetFont(fontNormal));
-            rightDetailPara.Add(new Text("\n"));
-            rightDetailPara.Add(new Text(taiKhoanNo).SetFont(fontNormal));
-            rightDetailPara.Add(new Text("\n"));
-            rightDetailPara.Add(new Text(taiKhoanCo).SetFont(fontNormal));
+            if (!hideTK)
+            {
+                rightDetailPara.Add(new Text("\n"));
+                rightDetailPara.Add(new Text($"Nợ: {tkNoValue}").SetFont(fontNormal));
+                rightDetailPara.Add(new Text("\n"));
+                rightDetailPara.Add(new Text($"Có: {tkCoValue}").SetFont(fontNormal));
+            }
             rightDetailPara.SetTextAlignment(TextAlignment.RIGHT);
             document.Add(rightDetailPara);
 
@@ -362,19 +367,28 @@ namespace THNNSALEAEON
             y += ngayThangSize.Height + 15;
 
             // Bên phải: Quyển số, Số phiếu, Tài khoản Nợ/Có (4 dòng)
+            // Nếu TK Nợ là 334 (tiền lương), không hiển thị TK Nợ/Có
             float rightDetailX = rightMargin - 150;
             string quyenSo = "Quyển số: 01";
             string soPhieu = $"Số: {data.MaPhieu}";
-            string taiKhoanNo = $"Nợ: {(string.IsNullOrEmpty(data.TKNo) ? "334" : data.TKNo)}";
-            string taiKhoanCo = $"Có: {(string.IsNullOrEmpty(data.TKCo) ? "1111" : data.TKCo)}";
+            string tkNoValue = string.IsNullOrEmpty(data.TKNo) ? "334" : data.TKNo;
+            string tkCoValue = string.IsNullOrEmpty(data.TKCo) ? "1111" : data.TKCo;
+            bool hideTK = (tkNoValue == "334" || tkNoValue.StartsWith("334"));
             
             g.DrawString(quyenSo, fontNormal, brush, rightDetailX, detailInfoY);
             g.DrawString(soPhieu, fontNormal, brush, rightDetailX, detailInfoY + 18);
-            g.DrawString(taiKhoanNo, fontNormal, brush, rightDetailX, detailInfoY + 36);
-            g.DrawString(taiKhoanCo, fontNormal, brush, rightDetailX, detailInfoY + 54);
-            
-            // Y tiếp theo sau phần chi tiết (lấy phần cao nhất: 4 dòng bên phải = 54 + 18 = 72px)
-            y = detailInfoY + 72 + 15; // Thêm 15px spacing
+            if (!hideTK)
+            {
+                g.DrawString($"Nợ: {tkNoValue}", fontNormal, brush, rightDetailX, detailInfoY + 36);
+                g.DrawString($"Có: {tkCoValue}", fontNormal, brush, rightDetailX, detailInfoY + 54);
+                // Y tiếp theo sau phần chi tiết (lấy phần cao nhất: 4 dòng bên phải = 54 + 18 = 72px)
+                y = detailInfoY + 72 + 15; // Thêm 15px spacing
+            }
+            else
+            {
+                // Y tiếp theo sau phần chi tiết (chỉ có 2 dòng: Quyển số và Số phiếu = 18 + 18 = 36px)
+                y = detailInfoY + 36 + 15; // Thêm 15px spacing
+            }
 
             // Đường kẻ ngang
             g.DrawLine(linePen, leftMargin + 10, y, rightMargin - 10, y);

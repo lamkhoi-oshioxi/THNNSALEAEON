@@ -809,7 +809,7 @@ namespace THNNSALEAEON
                         cmdBT1.Parameters.AddWithValue("@SoTien", tongTruocVAT);
                         cmdBT1.ExecuteNonQuery();
 
-                        // BUTTOAN 2: Nợ 3331 (Thuế GTGT phải nộp) / Có 511 (Doanh thu bán hàng) - Phần thuế bị giảm
+                        // BUTTOAN 2: Nợ 33311 (VAT đầu ra) / Có 131 (Phải thu khách hàng) - Phần VAT
                         if (tienVAT > 0)
                         {
                             string maBT2 = GenerateNewMaBT(conn, trans);
@@ -819,9 +819,9 @@ namespace THNNSALEAEON
                             cmdBT2.Parameters.AddWithValue("@MaBT", maBT2);
                             cmdBT2.Parameters.AddWithValue("@MaCT", currentMaPTH);
                             cmdBT2.Parameters.AddWithValue("@MaTKCT", maTKCT);
-                            cmdBT2.Parameters.AddWithValue("@NoiDung", "Trả hàng - Thuế bị giảm - Bill: " + selectedMaBill);
-                            cmdBT2.Parameters.AddWithValue("@TKNo", "3331"); // 3331 - Thuế GTGT phải nộp
-                            cmdBT2.Parameters.AddWithValue("@TKCo", "511"); // 511 - Doanh thu bán hàng
+                            cmdBT2.Parameters.AddWithValue("@NoiDung", "Trả hàng - VAT - Bill: " + selectedMaBill);
+                            cmdBT2.Parameters.AddWithValue("@TKNo", "33311"); // 33311 - VAT đầu ra
+                            cmdBT2.Parameters.AddWithValue("@TKCo", "131"); // 131 - Phải thu khách hàng
                             cmdBT2.Parameters.AddWithValue("@SoLuong", tongSoLuongTra);
                             cmdBT2.Parameters.AddWithValue("@SoTien", tienVAT);
                             cmdBT2.ExecuteNonQuery();

@@ -77,7 +77,8 @@ namespace THNNSALEAEON
                     dt.Columns.Add("DienGiai", typeof(string));
                     dt.Columns.Add("DaGhiSoCai", typeof(string));
                     dt.Columns.Add("STTDong", typeof(int));
-                    dt.Columns.Add("SoHieuTKDung", typeof(string));
+                    dt.Columns.Add("TKNo", typeof(string));
+                    dt.Columns.Add("TKCo", typeof(string));
                     dt.Columns.Add("SoPhatSinhNo", typeof(decimal));
                     dt.Columns.Add("SoPhatSinhCo", typeof(decimal));
                     dt.Columns.Add("MaCT", typeof(string));
@@ -122,17 +123,22 @@ namespace THNNSALEAEON
                         // Xử lý theo loại chứng từ
                         if (loaiCT == "BH") // Bán hàng
                         {
-                            // 1. Gộp doanh thu: Nợ 131 / Có 5111, 33311
-                            var revenueEntries = entries.Where(e => 
-                                (e["TKCo1"].ToString() == "5111" || e["TKCo1"].ToString().StartsWith("5111")) ||
+                            // 1. Doanh thu: Nợ 131 / Có 5111
+                            var revenueEntries5111 = entries.Where(e => 
+                                (e["TKCo1"].ToString() == "5111" || e["TKCo1"].ToString().StartsWith("5111"))
+                            ).ToList();
+                            
+                            // 2. VAT: Nợ 131 / Có 33311
+                            var revenueEntries33311 = entries.Where(e => 
                                 (e["TKCo1"].ToString() == "33311" || e["TKCo1"].ToString().StartsWith("33311"))
                             ).ToList();
 
-                            if (revenueEntries.Count > 0)
+                            // Hiển thị doanh thu (5111) - Hàng 1
+                            if (revenueEntries5111.Count > 0)
                             {
-                                decimal tongDoanhThu = revenueEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
-                                string tkNo = revenueEntries[0]["TKNo1"].ToString();
-                                string tkCo = "5111, 33311"; // Gộp 2 tài khoản có
+                                decimal tongDoanhThu = revenueEntries5111.Sum(e => Convert.ToDecimal(e["SoTien"]));
+                                string tkNo = revenueEntries5111[0]["TKNo1"].ToString();
+                                string tkCo = "5111";
 
                                 DataRow newRow = dt.NewRow();
                                 newRow["STT"] = sttNghiepVu;
@@ -142,9 +148,34 @@ namespace THNNSALEAEON
                                 newRow["DienGiai"] = $"Ghi nhận doanh thu bán hàng theo Bill số {maBill}";
                                 newRow["DaGhiSoCai"] = "";
                                 newRow["STTDong"] = sttDong++;
-                                newRow["SoHieuTKDung"] = tkCo;
+                                newRow["TKNo"] = tkNo; // TK Nợ: 131
+                                newRow["TKCo"] = tkCo; // TK Có: 5111
                                 newRow["SoPhatSinhNo"] = tongDoanhThu;
-                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["SoPhatSinhCo"] = tongDoanhThu;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+                            
+                            // Hiển thị VAT (33311) - Hàng 2
+                            if (revenueEntries33311.Count > 0)
+                            {
+                                decimal tongVAT = revenueEntries33311.Sum(e => Convert.ToDecimal(e["SoTien"]));
+                                string tkNo = revenueEntries33311[0]["TKNo1"].ToString();
+                                string tkCo = "33311";
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Ghi nhận VAT đầu ra theo Bill số {maBill}";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["TKNo"] = tkNo; // TK Nợ: 131
+                                newRow["TKCo"] = tkCo; // TK Có: 33311
+                                newRow["SoPhatSinhNo"] = tongVAT;
+                                newRow["SoPhatSinhCo"] = tongVAT;
                                 newRow["MaCT"] = firstRow["MaCT"];
                                 newRow["LoaiCT"] = loaiCT;
                                 dt.Rows.Add(newRow);
@@ -180,7 +211,8 @@ namespace THNNSALEAEON
                                 newRow["DienGiai"] = dienGiai;
                                 newRow["DaGhiSoCai"] = "";
                                 newRow["STTDong"] = sttDong++;
-                                newRow["SoHieuTKDung"] = "131";
+                                newRow["TKNo"] = tkNo; // TK Nợ: 1111 hoặc 1121
+                                newRow["TKCo"] = "131"; // TK Có: 131
                                 newRow["SoPhatSinhNo"] = tongThanhToan;
                                 newRow["SoPhatSinhCo"] = 0;
                                 newRow["MaCT"] = firstRow["MaCT"];
@@ -206,7 +238,8 @@ namespace THNNSALEAEON
                                 newRow["DienGiai"] = $"Xuất kho hàng bán theo Bill số {maBill}, ghi nhận giá vốn";
                                 newRow["DaGhiSoCai"] = "";
                                 newRow["STTDong"] = sttDong++;
-                                newRow["SoHieuTKDung"] = "156";
+                                newRow["TKNo"] = "632"; // TK Nợ: 632
+                                newRow["TKCo"] = "156"; // TK Có: 156
                                 newRow["SoPhatSinhNo"] = tongGiaVon;
                                 newRow["SoPhatSinhCo"] = 0;
                                 newRow["MaCT"] = firstRow["MaCT"];
@@ -222,9 +255,19 @@ namespace THNNSALEAEON
                                 (e["TKNo1"].ToString() == "33311" || e["TKNo1"].ToString().StartsWith("33311"))
                             ).ToList();
 
-                            if (returnRevenueEntries.Count > 0)
+                            // Tách riêng 5212 và 33311
+                            var returnEntries5212 = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "5212" || e["TKNo1"].ToString().StartsWith("5212"))
+                            ).ToList();
+                            
+                            var returnEntries33311 = entries.Where(e =>
+                                (e["TKNo1"].ToString() == "33311" || e["TKNo1"].ToString().StartsWith("33311"))
+                            ).ToList();
+
+                            // Giảm doanh thu: Nợ 5212 / Có 131
+                            if (returnEntries5212.Count > 0)
                             {
-                                decimal tongGiamDoanhThu = returnRevenueEntries.Sum(e => Convert.ToDecimal(e["SoTien"]));
+                                decimal tongGiamDoanhThu = returnEntries5212.Sum(e => Convert.ToDecimal(e["SoTien"]));
 
                                 DataRow newRow = dt.NewRow();
                                 newRow["STT"] = sttNghiepVu;
@@ -234,8 +277,31 @@ namespace THNNSALEAEON
                                 newRow["DienGiai"] = $"Phiếu trả hàng – giảm doanh thu theo Bill {maBill}";
                                 newRow["DaGhiSoCai"] = "";
                                 newRow["STTDong"] = sttDong++;
-                                newRow["SoHieuTKDung"] = "5111, 33311";
+                                newRow["TKNo"] = "5212"; // TK Nợ: 5212
+                                newRow["TKCo"] = "131"; // TK Có: 131
                                 newRow["SoPhatSinhNo"] = tongGiamDoanhThu;
+                                newRow["SoPhatSinhCo"] = 0;
+                                newRow["MaCT"] = firstRow["MaCT"];
+                                newRow["LoaiCT"] = loaiCT;
+                                dt.Rows.Add(newRow);
+                            }
+                            
+                            // Giảm VAT: Nợ 33311 / Có 131
+                            if (returnEntries33311.Count > 0)
+                            {
+                                decimal tongGiamVAT = returnEntries33311.Sum(e => Convert.ToDecimal(e["SoTien"]));
+
+                                DataRow newRow = dt.NewRow();
+                                newRow["STT"] = sttNghiepVu;
+                                newRow["NgayGhiSo"] = ngayCT;
+                                newRow["SoHieuCT"] = soCT;
+                                newRow["NgayThangCT"] = ngayCT;
+                                newRow["DienGiai"] = $"Phiếu trả hàng – giảm VAT theo Bill {maBill}";
+                                newRow["DaGhiSoCai"] = "";
+                                newRow["STTDong"] = sttDong++;
+                                newRow["TKNo"] = "33311"; // TK Nợ: 33311
+                                newRow["TKCo"] = "131"; // TK Có: 131
+                                newRow["SoPhatSinhNo"] = tongGiamVAT;
                                 newRow["SoPhatSinhCo"] = 0;
                                 newRow["MaCT"] = firstRow["MaCT"];
                                 newRow["LoaiCT"] = loaiCT;
@@ -260,7 +326,8 @@ namespace THNNSALEAEON
                                 newRow["DienGiai"] = $"Phiếu nhập kho – đưa hàng về kho theo Bill {maBill}";
                                 newRow["DaGhiSoCai"] = "";
                                 newRow["STTDong"] = sttDong++;
-                                newRow["SoHieuTKDung"] = "632";
+                                newRow["TKNo"] = "156"; // TK Nợ: 156
+                                newRow["TKCo"] = "632"; // TK Có: 632
                                 newRow["SoPhatSinhNo"] = tongNhapKho;
                                 newRow["SoPhatSinhCo"] = 0;
                                 newRow["MaCT"] = firstRow["MaCT"];
@@ -286,7 +353,8 @@ namespace THNNSALEAEON
                                 newRow["DienGiai"] = $"Phiếu chi – hoàn tiền cho khách theo Bill {maBill}";
                                 newRow["DaGhiSoCai"] = "";
                                 newRow["STTDong"] = sttDong++;
-                                newRow["SoHieuTKDung"] = "1111";
+                                newRow["TKNo"] = "131"; // TK Nợ: 131
+                                newRow["TKCo"] = "1111"; // TK Có: 1111
                                 newRow["SoPhatSinhNo"] = tongHoanTien;
                                 newRow["SoPhatSinhCo"] = 0;
                                 newRow["MaCT"] = firstRow["MaCT"];
@@ -309,7 +377,8 @@ namespace THNNSALEAEON
                             newRow["DienGiai"] = firstRow["NoiDung"].ToString();
                             newRow["DaGhiSoCai"] = "";
                             newRow["STTDong"] = sttDong++;
-                            newRow["SoHieuTKDung"] = tkCo;
+                            newRow["TKNo"] = tkNo; // TK Nợ
+                            newRow["TKCo"] = tkCo; // TK Có
                             newRow["SoPhatSinhNo"] = tongTien;
                             newRow["SoPhatSinhCo"] = 0;
                             newRow["MaCT"] = firstRow["MaCT"];
@@ -350,10 +419,17 @@ namespace THNNSALEAEON
                         dgvSoNhatKy.Columns["DienGiai"].HeaderText = "Diễn giải";
                         dgvSoNhatKy.Columns["DienGiai"].Width = 300;
                     }
-                    if (dgvSoNhatKy.Columns.Contains("SoHieuTKDung"))
+                    if (dgvSoNhatKy.Columns.Contains("TKNo"))
                     {
-                        dgvSoNhatKy.Columns["SoHieuTKDung"].HeaderText = "Số hiệu TK đối ứng";
-                        dgvSoNhatKy.Columns["SoHieuTKDung"].Width = 120;
+                        dgvSoNhatKy.Columns["TKNo"].HeaderText = "TK Nợ";
+                        dgvSoNhatKy.Columns["TKNo"].Width = 80;
+                        dgvSoNhatKy.Columns["TKNo"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    }
+                    if (dgvSoNhatKy.Columns.Contains("TKCo"))
+                    {
+                        dgvSoNhatKy.Columns["TKCo"].HeaderText = "TK Có";
+                        dgvSoNhatKy.Columns["TKCo"].Width = 80;
+                        dgvSoNhatKy.Columns["TKCo"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                     }
                     if (dgvSoNhatKy.Columns.Contains("SoPhatSinhNo"))
                     {
@@ -419,14 +495,17 @@ namespace THNNSALEAEON
                     decimal soTienNo = Convert.ToDecimal(row.Cells["SoPhatSinhNo"].Value ?? 0);
                     decimal soTienCo = Convert.ToDecimal(row.Cells["SoPhatSinhCo"].Value ?? 0);
 
+                    string tkNo = row.Cells["TKNo"].Value?.ToString() ?? "";
+                    string tkCo = row.Cells["TKCo"].Value?.ToString() ?? "";
+                    
                     chiTietList.Add(new SoNhatKyChiTiet
                     {
                         NgayChungTu = Convert.ToDateTime(row.Cells["NgayGhiSo"].Value),
                         SoChungTu = row.Cells["SoHieuCT"].Value?.ToString() ?? "",
                         LoaiChungTu = row.Cells["LoaiCT"].Value?.ToString() ?? "",
                         NoiDung = row.Cells["DienGiai"].Value?.ToString() ?? "",
-                        TKNo = "", // Không hiển thị trong in
-                        TKCo = row.Cells["SoHieuTKDung"].Value?.ToString() ?? "",
+                        TKNo = tkNo,
+                        TKCo = tkCo,
                         SoTien = soTienNo + soTienCo, // Tổng để tính tổng cộng
                         SoTienNo = soTienNo,
                         SoTienCo = soTienCo
