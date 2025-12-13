@@ -3,7 +3,35 @@
   "WorkspaceRootPath": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|c:\\users\\oxi\\desktop\\thnnsaleaeon\\app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|c:\\users\\oxi\\desktop\\thnnsaleaeon\\forms\\frphieunhapkho.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieunhapkho.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieutrahang_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieutrahang_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieuthu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieuthu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieubaoco_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieubaoco_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frbill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frbill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frbill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frbill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frsonhatkychung.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frsonhatkychung.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
       "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:app.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
     },
     {
@@ -11,16 +39,8 @@
       "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieunhapkho.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieunhapkho.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieunhapkho.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieutrahang_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieutrahang_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieutrahang_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieutrahang_template.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
       "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frbaocaochiphi.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
@@ -37,14 +57,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frsoquytienmat.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frsoquytienmat.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frphieuthu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frphieuthu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frbill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|solutionrelative:forms\\frbill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
       "AbsoluteMoniker": "D:0:0:{55D5926C-7A32-487C-BEE7-A5728BEB51C9}|THNNSALEAEON.csproj|C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\forms\\frbaocaonhapxuatton.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
@@ -102,7 +114,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Bookmark",
@@ -110,7 +122,111 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "FrPhieuBaoCo_Template.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuBaoCo_Template.cs",
+              "RelativeDocumentMoniker": "Forms\\FrPhieuBaoCo_Template.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuBaoCo_Template.cs [Design]",
+              "RelativeToolTip": "Forms\\FrPhieuBaoCo_Template.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T17:48:59.635Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "FrPhieuNhapKho.cs",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs",
+              "RelativeDocumentMoniker": "Forms\\FrPhieuNhapKho.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs",
+              "RelativeToolTip": "Forms\\FrPhieuNhapKho.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T11:33:01.041Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "FrPhieuNhapKho.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs",
+              "RelativeDocumentMoniker": "Forms\\FrPhieuNhapKho.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs [Design]",
+              "RelativeToolTip": "Forms\\FrPhieuNhapKho.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T11:32:59.065Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "FrPhieuTraHang_Template.cs",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs",
+              "RelativeDocumentMoniker": "Forms\\FrPhieuTraHang_Template.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs",
+              "RelativeToolTip": "Forms\\FrPhieuTraHang_Template.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T11:29:38.541Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "FrPhieuThu.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuThu.cs",
+              "RelativeDocumentMoniker": "Forms\\FrPhieuThu.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuThu.cs [Design]",
+              "RelativeToolTip": "Forms\\FrPhieuThu.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-04T12:21:00.756Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "FrPhieuTraHang_Template.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs",
+              "RelativeDocumentMoniker": "Forms\\FrPhieuTraHang_Template.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs [Design]",
+              "RelativeToolTip": "Forms\\FrPhieuTraHang_Template.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T11:29:36.879Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "FrSoNhatKyChung.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrSoNhatKyChung.cs",
+              "RelativeDocumentMoniker": "Forms\\FrSoNhatKyChung.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrSoNhatKyChung.cs [Design]",
+              "RelativeToolTip": "Forms\\FrSoNhatKyChung.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T15:57:26.792Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "FrBill.cs",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBill.cs",
+              "RelativeDocumentMoniker": "Forms\\FrBill.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBill.cs",
+              "RelativeToolTip": "Forms\\FrBill.cs",
+              "ViewState": "AgIAAOYCAAAAAAAAAAAgwAsDAAAxAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T17:47:26.233Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "FrBill.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBill.cs",
+              "RelativeDocumentMoniker": "Forms\\FrBill.cs",
+              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBill.cs [Design]",
+              "RelativeToolTip": "Forms\\FrBill.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-04T12:25:53.425Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
               "Title": "App.config",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\App.config",
               "RelativeDocumentMoniker": "App.config",
@@ -123,53 +239,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "FrPhieuNhapKho.cs",
-              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs",
-              "RelativeDocumentMoniker": "Forms\\FrPhieuNhapKho.cs",
-              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs",
-              "RelativeToolTip": "Forms\\FrPhieuNhapKho.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-11T11:33:01.041Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "FrPhieuNhapKho.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs",
-              "RelativeDocumentMoniker": "Forms\\FrPhieuNhapKho.cs",
-              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuNhapKho.cs [Design]",
-              "RelativeToolTip": "Forms\\FrPhieuNhapKho.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-11T11:32:59.065Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "FrPhieuTraHang_Template.cs",
-              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs",
-              "RelativeDocumentMoniker": "Forms\\FrPhieuTraHang_Template.cs",
-              "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs",
-              "RelativeToolTip": "Forms\\FrPhieuTraHang_Template.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAuAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-11T11:29:38.541Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "FrPhieuTraHang_Template.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs",
-              "RelativeDocumentMoniker": "Forms\\FrPhieuTraHang_Template.cs",
-              "ToolTip": "C:\\Users\\Oxi\\Desktop\\Jobs\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs [Design]",
-              "RelativeToolTip": "..\\Jobs\\THNNSALEAEON\\Forms\\FrPhieuTraHang_Template.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-11T11:29:36.879Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 14,
               "Title": "FrBaoCaoNhapXuatTon.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBaoCaoNhapXuatTon.cs",
               "RelativeDocumentMoniker": "Forms\\FrBaoCaoNhapXuatTon.cs",
@@ -180,7 +250,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 12,
               "Title": "FrSoCai.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrSoCai.cs",
               "RelativeDocumentMoniker": "Forms\\FrSoCai.cs",
@@ -191,7 +261,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 13,
               "Title": "FrSoQuyTienMat.cs",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrSoQuyTienMat.cs",
               "RelativeDocumentMoniker": "Forms\\FrSoQuyTienMat.cs",
@@ -203,7 +273,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 11,
               "Title": "Fr1DANGNHAP.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\Fr1DANGNHAP.cs",
               "RelativeDocumentMoniker": "Forms\\Fr1DANGNHAP.cs",
@@ -214,7 +284,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 10,
               "Title": "FrBaoCaoChiPhi.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBaoCaoChiPhi.cs",
               "RelativeDocumentMoniker": "Forms\\FrBaoCaoChiPhi.cs",
@@ -225,29 +295,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "FrPhieuThu.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuThu.cs",
-              "RelativeDocumentMoniker": "Forms\\FrPhieuThu.cs",
-              "ToolTip": "C:\\Users\\Oxi\\Desktop\\Jobs\\THNNSALEAEON\\Forms\\FrPhieuThu.cs [Design]",
-              "RelativeToolTip": "..\\Jobs\\THNNSALEAEON\\Forms\\FrPhieuThu.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003525|",
-              "WhenOpened": "2025-12-04T12:21:00.756Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "FrBill.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBill.cs",
-              "RelativeDocumentMoniker": "Forms\\FrBill.cs",
-              "ToolTip": "C:\\Users\\Oxi\\Desktop\\Jobs\\THNNSALEAEON\\Forms\\FrBill.cs [Design]",
-              "RelativeToolTip": "..\\Jobs\\THNNSALEAEON\\Forms\\FrBill.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003525|",
-              "WhenOpened": "2025-12-04T12:25:53.425Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 15,
               "Title": "FrDanhMucNCC.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrDanhMucNCC.cs",
               "RelativeDocumentMoniker": "Forms\\FrDanhMucNCC.cs",
@@ -258,7 +306,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 16,
               "Title": "Form1.cs",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\Form1.cs",
               "RelativeDocumentMoniker": "Forms\\Form1.cs",
@@ -270,7 +318,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 17,
               "Title": "Form1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\Form1.cs",
               "RelativeDocumentMoniker": "Forms\\Form1.cs",
@@ -281,7 +329,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 20,
               "Title": "FrSoDuDauKy.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrSoDuDauKy.cs",
               "RelativeDocumentMoniker": "Forms\\FrSoDuDauKy.cs",
@@ -292,7 +340,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 18,
               "Title": "FrBaoCaoChiPhi.Designer.cs",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBaoCaoChiPhi.Designer.cs",
               "RelativeDocumentMoniker": "Forms\\FrBaoCaoChiPhi.Designer.cs",
@@ -304,7 +352,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 19,
               "Title": "FrBaoCaoDoanhThu.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBaoCaoDoanhThu.cs",
               "RelativeDocumentMoniker": "Forms\\FrBaoCaoDoanhThu.cs",
@@ -315,19 +363,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 23,
               "Title": "FrPhieuThu.cs",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuThu.cs",
               "RelativeDocumentMoniker": "Forms\\FrPhieuThu.cs",
               "ToolTip": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuThu.cs",
               "RelativeToolTip": "Forms\\FrPhieuThu.cs",
               "ViewState": "AgIAABADAAAAAAAAAAArwCMDAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003525|",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-12-04T12:21:19.567Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 21,
               "Title": "FrBaoCaoCuoiCa.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrBaoCaoCuoiCa.cs",
               "RelativeDocumentMoniker": "Forms\\FrBaoCaoCuoiCa.cs",
@@ -338,7 +386,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 22,
               "Title": "FrPhieuChi.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrPhieuChi.cs",
               "RelativeDocumentMoniker": "Forms\\FrPhieuChi.cs",
@@ -349,7 +397,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 24,
               "Title": "FrDanhMucKhachHang.cs [Design]",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Forms\\FrDanhMucKhachHang.cs",
               "RelativeDocumentMoniker": "Forms\\FrDanhMucKhachHang.cs",
@@ -360,7 +408,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 25,
               "Title": "PhieuInHelper.cs",
               "DocumentMoniker": "C:\\Users\\Oxi\\Desktop\\THNNSALEAEON\\Helpers\\PhieuInHelper.cs",
               "RelativeDocumentMoniker": "Helpers\\PhieuInHelper.cs",

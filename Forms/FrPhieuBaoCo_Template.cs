@@ -739,7 +739,7 @@ namespace THNNSALEAEON
                     conn.Open();
                     string query = @"SELECT CT.MACT AS MAPBC, CT.NGAYCT AS NGAYPBC, 
                                     CT.DIENGIAI, 
-                                    ISNULL((SELECT TOP 1 SOTIEN FROM BUTTOAN WHERE MACT = CT.MACT), 0) AS SOTIEN,
+                                    ISNULL((SELECT SUM(SOTIEN) FROM BUTTOAN WHERE MACT = CT.MACT), 0) AS SOTIEN,
                                     CASE WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT AND BT.NOIDUNG != 'DRAFT') 
                                          THEN N'Đã ghi sổ' ELSE N'Chưa ghi sổ' END AS TRANGTHAI
                                     FROM CHUNGTU CT

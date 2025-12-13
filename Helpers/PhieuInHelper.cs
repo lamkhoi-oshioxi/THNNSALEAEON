@@ -176,9 +176,9 @@ namespace THNNSALEAEON
             rightDetailPara.Add(new Text(soPhieu).SetFont(fontNormal));
             if (!hideTK)
             {
-                rightDetailPara.Add(new Text("\n"));
+            rightDetailPara.Add(new Text("\n"));
                 rightDetailPara.Add(new Text($"Nợ: {tkNoValue}").SetFont(fontNormal));
-                rightDetailPara.Add(new Text("\n"));
+            rightDetailPara.Add(new Text("\n"));
                 rightDetailPara.Add(new Text($"Có: {tkCoValue}").SetFont(fontNormal));
             }
             rightDetailPara.SetTextAlignment(TextAlignment.RIGHT);
@@ -381,8 +381,8 @@ namespace THNNSALEAEON
             {
                 g.DrawString($"Nợ: {tkNoValue}", fontNormal, brush, rightDetailX, detailInfoY + 36);
                 g.DrawString($"Có: {tkCoValue}", fontNormal, brush, rightDetailX, detailInfoY + 54);
-                // Y tiếp theo sau phần chi tiết (lấy phần cao nhất: 4 dòng bên phải = 54 + 18 = 72px)
-                y = detailInfoY + 72 + 15; // Thêm 15px spacing
+            // Y tiếp theo sau phần chi tiết (lấy phần cao nhất: 4 dòng bên phải = 54 + 18 = 72px)
+            y = detailInfoY + 72 + 15; // Thêm 15px spacing
             }
             else
             {

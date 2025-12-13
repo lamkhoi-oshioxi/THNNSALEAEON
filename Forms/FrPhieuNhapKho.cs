@@ -14,6 +14,7 @@ namespace THNNSALEAEON
         private string connectionString = Properties.Settings.Default.THNNSALEAEONConnectionString;
         private string currentMaPN = "";
         private string selectedMaPTH = "";
+        private string maBillGoc = ""; // Lưu mã hóa đơn bán hàng gốc (BH) để lưu vào SOCT
         private bool isPosted = false;
         private bool isEditMode = false;
         private DataTable dtChiTiet = new DataTable();
@@ -35,6 +36,8 @@ namespace THNNSALEAEON
             
             // Đăng ký events
             dgvPhieuNhap.CellClick += dgvPhieuNhap_CellClick;
+            dgvPhieuTraHang.CellClick += dgvPhieuTraHang_CellClick;
+            dgvPhieuTraHang.CellDoubleClick += dgvPhieuTraHang_CellDoubleClick;
         }
 
         private void InitializeChiTietTable()
@@ -76,6 +79,79 @@ namespace THNNSALEAEON
             dgvChiTiet.DataBindingComplete += dgvChiTiet_DataBindingComplete;
         }
 
+        private void SetupChiTietColumns()
+        {
+            if (dgvChiTiet.Columns.Count == 0) return;
+            
+            // Chỉ cho phép edit SLNHAP và GIAVON
+            if (dgvChiTiet.Columns["MASP"] != null)
+                dgvChiTiet.Columns["MASP"].ReadOnly = true;
+            if (dgvChiTiet.Columns["TENSP"] != null)
+                dgvChiTiet.Columns["TENSP"].ReadOnly = true;
+            if (dgvChiTiet.Columns["DVT"] != null)
+                dgvChiTiet.Columns["DVT"].ReadOnly = true;
+            if (dgvChiTiet.Columns["SLTRA"] != null)
+                dgvChiTiet.Columns["SLTRA"].ReadOnly = true;
+            if (dgvChiTiet.Columns["DONGIABAN"] != null)
+                dgvChiTiet.Columns["DONGIABAN"].ReadOnly = true;
+            if (dgvChiTiet.Columns["SLNHAP"] != null)
+                dgvChiTiet.Columns["SLNHAP"].ReadOnly = false; // Cho phép edit
+            if (dgvChiTiet.Columns["GIAVON"] != null)
+                dgvChiTiet.Columns["GIAVON"].ReadOnly = false; // Cho phép edit
+            if (dgvChiTiet.Columns["THANHTIEN"] != null)
+                dgvChiTiet.Columns["THANHTIEN"].ReadOnly = true;
+            
+            // Set header text
+            if (dgvChiTiet.Columns["MASP"] != null)
+                dgvChiTiet.Columns["MASP"].HeaderText = "Mã SP";
+            if (dgvChiTiet.Columns["TENSP"] != null)
+                dgvChiTiet.Columns["TENSP"].HeaderText = "Tên SP";
+            if (dgvChiTiet.Columns["DVT"] != null)
+                dgvChiTiet.Columns["DVT"].HeaderText = "ĐVT";
+            if (dgvChiTiet.Columns["SLTRA"] != null)
+                dgvChiTiet.Columns["SLTRA"].HeaderText = "SL trả";
+            if (dgvChiTiet.Columns["SLNHAP"] != null)
+                dgvChiTiet.Columns["SLNHAP"].HeaderText = "SL nhập";
+            if (dgvChiTiet.Columns["DONGIABAN"] != null)
+                dgvChiTiet.Columns["DONGIABAN"].HeaderText = "Giá bán";
+            if (dgvChiTiet.Columns["GIAVON"] != null)
+                dgvChiTiet.Columns["GIAVON"].HeaderText = "Giá vốn";
+            if (dgvChiTiet.Columns["THANHTIEN"] != null)
+                dgvChiTiet.Columns["THANHTIEN"].HeaderText = "Thành tiền";
+        }
+
+        private void FormatChiTietColumns()
+        {
+            if (dgvChiTiet.Columns.Count == 0) return;
+            
+            // Format các cột tiền và số lượng
+            if (dgvChiTiet.Columns["DONGIABAN"] != null)
+            {
+                dgvChiTiet.Columns["DONGIABAN"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["DONGIABAN"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvChiTiet.Columns["GIAVON"] != null)
+            {
+                dgvChiTiet.Columns["GIAVON"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["GIAVON"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvChiTiet.Columns["THANHTIEN"] != null)
+            {
+                dgvChiTiet.Columns["THANHTIEN"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["THANHTIEN"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvChiTiet.Columns["SLTRA"] != null)
+            {
+                dgvChiTiet.Columns["SLTRA"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["SLTRA"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+            if (dgvChiTiet.Columns["SLNHAP"] != null)
+            {
+                dgvChiTiet.Columns["SLNHAP"].DefaultCellStyle.Format = "N0";
+                dgvChiTiet.Columns["SLNHAP"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+        }
+
         private void dgvChiTiet_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             // Trigger calculation sau khi edit xong
@@ -91,6 +167,9 @@ namespace THNNSALEAEON
 
         private void dgvChiTiet_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
+            // Setup lại các cột
+            SetupChiTietColumns();
+            
             // Format lại các cột sau khi bind data
             if (dgvChiTiet.Columns["SLNHAP"] != null)
             {
@@ -316,10 +395,47 @@ namespace THNNSALEAEON
 
         private void dgvPhieuTraHang_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && grpThongTin.Enabled)
+            if (e.RowIndex >= 0)
             {
                 try
                 {
+                    selectedMaPTH = dgvPhieuTraHang.Rows[e.RowIndex].Cells["MAPTH"].Value.ToString();
+                    txtMaPhieuTraChon.Text = selectedMaPTH;
+                    
+                    // Nếu form đang ở trạng thái View, tự động chuyển sang Add để có thể nhập kho
+                    if (!grpThongTin.Enabled)
+                    {
+                        btnThem_Click(sender, e);
+                    }
+                    
+                    // Tự động set TK Nợ = 156, TK Có = 632 khi chọn phiếu trả hàng
+                    SetTaiKhoanMacDinh();
+                    
+                    // Load chi tiết sản phẩm từ phiếu trả hàng
+                    LoadChiTietPhieuTra(selectedMaPTH);
+                    
+                    CalculateTotal();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi chọn phiếu trả: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void dgvPhieuTraHang_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                try
+                {
+                    // Kiểm tra nếu form đang ở trạng thái View thì chuyển sang Add
+                    if (!grpThongTin.Enabled)
+                    {
+                        // Chuyển sang trạng thái Add để có thể chọn phiếu trả hàng
+                        btnThem_Click(sender, e);
+                    }
+                    
                     selectedMaPTH = dgvPhieuTraHang.Rows[e.RowIndex].Cells["MAPTH"].Value.ToString();
                     txtMaPhieuTraChon.Text = selectedMaPTH;
                     
@@ -333,7 +449,7 @@ namespace THNNSALEAEON
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Lỗi tải chi tiết phiếu trả: " + ex.Message);
+                    MessageBox.Show("Lỗi tải chi tiết phiếu trả: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -376,52 +492,221 @@ namespace THNNSALEAEON
                 {
                     conn.Open();
                     
-                    // Lấy mã bill trả (bill âm) từ DIENGIAI
-                    string queryBill = "SELECT DIENGIAI FROM CHUNGTU WHERE MACT = @MaPTH";
+                    string maBillTra = ""; // Bill trả (bill âm - BT...)
+                    maBillGoc = ""; // Reset maBillGoc
+                    
+                    // Cách 1: Lấy từ DIENGIAI của CHUNGTU
+                    string queryBill = "SELECT DIENGIAI, SOCT FROM CHUNGTU WHERE MACT = @MaPTH";
                     SqlCommand cmdBill = new SqlCommand(queryBill, conn);
                     cmdBill.Parameters.AddWithValue("@MaPTH", maPTH);
-                    string dienGiai = cmdBill.ExecuteScalar()?.ToString();
-                    
-                    string maBillTra = ""; // Bill trả (bill âm - BT...)
-                    string maBillGoc = ""; // Bill gốc
-                    
-                    if (!string.IsNullOrEmpty(dienGiai))
+                    using (SqlDataReader reader = cmdBill.ExecuteReader())
                     {
-                        // Format: "Trả hàng - Bill gốc: BL5 - Bill trả: BT000001 - Lý do..."
-                        if (dienGiai.Contains("Bill trả: "))
+                        if (reader.Read())
                         {
-                            int start = dienGiai.IndexOf("Bill trả: ") + 10;
-                            int end = dienGiai.IndexOf(" - ", start);
-                            if (end > start)
+                            string dienGiai = reader["DIENGIAI"] != DBNull.Value ? reader["DIENGIAI"].ToString() : "";
+                            string soct = reader["SOCT"] != DBNull.Value ? reader["SOCT"].ToString() : "";
+                            
+                            if (!string.IsNullOrEmpty(dienGiai))
                             {
-                                maBillTra = dienGiai.Substring(start, end - start).Trim();
+                                // Thử nhiều format khác nhau
+                                // Format 1: "Trả hàng - Bill gốc: XXX - Bill trả: YYY - Lý do..."
+                                // Format 2: "Trả hàng - Bill trả: YYY - Bill gốc: XXX - Lý do..."
+                                // Format 3: "Bill trả: YYY" hoặc "Bill tra: YYY"
+                                
+                                string[] patterns = new[] { "Bill trả: ", "Bill tra: ", "Bill trả:", "Bill tra:", "Bill Trả: " };
+                                foreach (string pattern in patterns)
+                                {
+                                    if (dienGiai.Contains(pattern) && string.IsNullOrEmpty(maBillTra))
+                                    {
+                                        int start = dienGiai.IndexOf(pattern) + pattern.Length;
+                                        // Tìm ký tự kết thúc
+                                        int end = dienGiai.Length;
+                                        int end1 = dienGiai.IndexOf(" - ", start);
+                                        int end2 = dienGiai.IndexOf("\n", start);
+                                        int end3 = dienGiai.IndexOf("\r", start);
+                                        
+                                        if (end1 > start) end = Math.Min(end, end1);
+                                        if (end2 > start) end = Math.Min(end, end2);
+                                        if (end3 > start) end = Math.Min(end, end3);
+                                        
+                                        if (end > start)
+                                        {
+                                            maBillTra = dienGiai.Substring(start, end - start).Trim();
+                                            // Làm sạch: loại bỏ khoảng trắng, dấu phẩy, dấu chấm ở cuối
+                                            maBillTra = maBillTra.TrimEnd(' ', ',', '.', '-', ';');
+                                            break;
+                                        }
+                                    }
+                                }
+                                
+                                // Tìm Bill gốc
+                                string[] patternsGoc = new[] { "Bill gốc: ", "Bill goc: ", "Bill gốc:", "Bill goc:" };
+                                foreach (string pattern in patternsGoc)
+                                {
+                                    if (dienGiai.Contains(pattern) && string.IsNullOrEmpty(maBillGoc))
+                                    {
+                                        int start = dienGiai.IndexOf(pattern) + pattern.Length;
+                                        int end = dienGiai.Length;
+                                        int end1 = dienGiai.IndexOf(" - ", start);
+                                        int end2 = dienGiai.IndexOf("\n", start);
+                                        int end3 = dienGiai.IndexOf("\r", start);
+                                        
+                                        if (end1 > start) end = Math.Min(end, end1);
+                                        if (end2 > start) end = Math.Min(end, end2);
+                                        if (end3 > start) end = Math.Min(end, end3);
+                                        
+                                        if (end > start)
+                                        {
+                                            maBillGoc = dienGiai.Substring(start, end - start).Trim();
+                                            maBillGoc = maBillGoc.TrimEnd(' ', ',', '.', '-', ';');
+                                            break;
+                                        }
+                                    }
+                                }
                             }
-                            else
+                            
+                            // Cách 2: Nếu không tìm thấy trong DIENGIAI, thử dùng SOCT nếu nó là mã bill
+                            if (string.IsNullOrEmpty(maBillTra) && !string.IsNullOrEmpty(soct))
                             {
-                                // Nếu không có dấu " - " tiếp theo, lấy hết
-                                maBillTra = dienGiai.Substring(start).Trim();
-                                // Loại bỏ ký tự xuống dòng, tab, khoảng trắng thừa
-                                if (maBillTra.Contains(" "))
-                                    maBillTra = maBillTra.Substring(0, maBillTra.IndexOf(" "));
+                                if (soct.StartsWith("BT") || soct.StartsWith("BL") || soct.StartsWith("BH") || soct.StartsWith("H"))
+                                {
+                                    // Kiểm tra xem SOCT có phải là bill trả không (số lượng âm trong CHITIETBILL)
+                                    string checkBill = "SELECT COUNT(*) FROM CHITIETBILL WHERE MASOBILL = @MaBill AND SOLUONG < 0";
+                                    SqlCommand cmdCheck = new SqlCommand(checkBill, conn);
+                                    cmdCheck.Parameters.AddWithValue("@MaBill", soct);
+                                    int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
+                                    if (count > 0)
+                                    {
+                                        maBillTra = soct;
+                                    }
+                                }
                             }
                         }
-                        
-                        if (dienGiai.Contains("Bill gốc: "))
+                        reader.Close();
+                    }
+                    
+                    // Cách 3: Tìm từ BUTTOAN NOIDUNG
+                    if (string.IsNullOrEmpty(maBillTra))
+                    {
+                        string queryBT = @"SELECT NOIDUNG FROM BUTTOAN 
+                                          WHERE MACT = @MaPTH 
+                                          AND (NOIDUNG LIKE '%Bill:%' OR NOIDUNG LIKE '%Bill trả:%' OR NOIDUNG LIKE '%BT%' OR NOIDUNG LIKE '%BL%')";
+                        SqlCommand cmdBT = new SqlCommand(queryBT, conn);
+                        cmdBT.Parameters.AddWithValue("@MaPTH", maPTH);
+                        using (SqlDataReader btReader = cmdBT.ExecuteReader())
                         {
-                            int start = dienGiai.IndexOf("Bill gốc: ") + 11;
-                            int end = dienGiai.IndexOf(" - ", start);
-                            if (end > start)
+                            while (btReader.Read() && string.IsNullOrEmpty(maBillTra))
                             {
-                                maBillGoc = dienGiai.Substring(start, end - start).Trim();
+                                string noiDungBT = btReader["NOIDUNG"].ToString();
+                                
+                                // Tìm mã bill trong NOIDUNG với nhiều format khác nhau
+                                // Ưu tiên các pattern cụ thể trước
+                                string[] patterns = { "Bill: ", "Bill trả: ", "Bill tra: ", "Bill gốc: ", "Bill goc: " };
+                                bool found = false;
+                                
+                                foreach (string pattern in patterns)
+                                {
+                                    if (noiDungBT.Contains(pattern) && !found)
+                                    {
+                                        int start = noiDungBT.IndexOf(pattern) + pattern.Length;
+                                        // Tìm ký tự kết thúc (khoảng trắng, dấu -, hoặc ký tự đặc biệt)
+                                        int end = noiDungBT.Length;
+                                        // Giới hạn tìm trong 30 ký tự đầu tiên sau pattern để tránh lấy nhầm
+                                        int maxLen = Math.Min(start + 30, noiDungBT.Length);
+                                        for (int i = start; i < maxLen; i++)
+                                        {
+                                            char c = noiDungBT[i];
+                                            if (c == ' ' || c == '-' || c == '\n' || c == '\r' || c == ',' || c == '.' || c == ';')
+                                            {
+                                                end = i;
+                                                break;
+                                            }
+                                        }
+                                        
+                                        if (end > start)
+                                        {
+                                            string tempBill = noiDungBT.Substring(start, end - start).Trim();
+                                            tempBill = tempBill.TrimEnd(' ', ',', '.', '-', ';');
+                                            
+                                            // Kiểm tra xem có phải là bill trả không (có số lượng âm trong CHITIETBILL)
+                                            if (!string.IsNullOrEmpty(tempBill) && (tempBill.StartsWith("BT") || tempBill.StartsWith("BL") || tempBill.StartsWith("BH") || tempBill.StartsWith("H")))
+                                            {
+                                                string checkBill = "SELECT COUNT(*) FROM CHITIETBILL WHERE MASOBILL = @MaBill AND SOLUONG < 0";
+                                                SqlCommand cmdCheck = new SqlCommand(checkBill, conn);
+                                                cmdCheck.Parameters.AddWithValue("@MaBill", tempBill);
+                                                int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
+                                                if (count > 0)
+                                                {
+                                                    maBillTra = tempBill;
+                                                    found = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                
+                                // Nếu chưa tìm thấy, thử tìm các mã bill pattern trong NOIDUNG (BTxxx, BLxxx, BHxxx)
+                                if (!found)
+                                {
+                                    System.Text.RegularExpressions.Regex regex = new System.Text.RegularExpressions.Regex(@"\b(BT|BL|BH|H)\d+\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                                    System.Text.RegularExpressions.MatchCollection matches = regex.Matches(noiDungBT);
+                                    foreach (System.Text.RegularExpressions.Match match in matches)
+                                    {
+                                        string tempBill = match.Value.ToUpper();
+                                        // Kiểm tra xem có phải là bill trả không
+                                        string checkBill = "SELECT COUNT(*) FROM CHITIETBILL WHERE MASOBILL = @MaBill AND SOLUONG < 0";
+                                        SqlCommand cmdCheck = new SqlCommand(checkBill, conn);
+                                        cmdCheck.Parameters.AddWithValue("@MaBill", tempBill);
+                                        int count = Convert.ToInt32(cmdCheck.ExecuteScalar());
+                                        if (count > 0)
+                                        {
+                                            maBillTra = tempBill;
+                                            break;
+                                        }
+                                    }
+                                }
                             }
+                            btReader.Close();
+                        }
+                    }
+                    
+                    // Cách 4: Tìm từ tất cả các bill có số lượng âm và liên kết với PTH qua BUTTOAN
+                    if (string.IsNullOrEmpty(maBillTra))
+                    {
+                        // Lấy tất cả các bill có số lượng âm trong CHITIETBILL
+                        string queryAllBills = @"SELECT DISTINCT MASOBILL FROM CHITIETBILL WHERE SOLUONG < 0";
+                        SqlCommand cmdAllBills = new SqlCommand(queryAllBills, conn);
+                        using (SqlDataReader billReader = cmdAllBills.ExecuteReader())
+                        {
+                            while (billReader.Read() && string.IsNullOrEmpty(maBillTra))
+                            {
+                                string tempBill = billReader["MASOBILL"].ToString();
+                                // Kiểm tra xem bill này có liên quan đến PTH không qua BUTTOAN
+                                string checkBT = @"SELECT COUNT(*) FROM BUTTOAN 
+                                                  WHERE MACT = @MaPTH 
+                                                  AND (NOIDUNG LIKE '%' + @MaBill + '%' OR NOIDUNG LIKE '%Bill%')";
+                                SqlCommand cmdCheckBT = new SqlCommand(checkBT, conn);
+                                cmdCheckBT.Parameters.AddWithValue("@MaPTH", maPTH);
+                                cmdCheckBT.Parameters.AddWithValue("@MaBill", tempBill);
+                                int count = Convert.ToInt32(cmdCheckBT.ExecuteScalar());
+                                if (count > 0)
+                                {
+                                    maBillTra = tempBill;
+                                    break;
+                                }
+                            }
+                            billReader.Close();
                         }
                     }
                     
                     // Hiển thị mã bill trả và bill gốc
-                    if (!string.IsNullOrEmpty(maBillGoc))
+                    if (!string.IsNullOrEmpty(maBillGoc) && !string.IsNullOrEmpty(maBillTra))
                         txtMaBill.Text = "Gốc: " + maBillGoc + " / Trả: " + maBillTra;
+                    else if (!string.IsNullOrEmpty(maBillTra))
+                        txtMaBill.Text = "Trả: " + maBillTra;
                     else
-                        txtMaBill.Text = maBillTra;
+                        txtMaBill.Text = "";
                     
                     if (!string.IsNullOrEmpty(maBillTra))
                     {
@@ -446,6 +731,8 @@ namespace THNNSALEAEON
                         SqlCommand cmd = new SqlCommand(query, conn);
                         cmd.Parameters.AddWithValue("@MaBill", maBillTra);
                         SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                        
+                        // Clear và fill lại dtChiTiet
                         dtChiTiet.Clear();
                         adapter.Fill(dtChiTiet);
                         
@@ -458,44 +745,33 @@ namespace THNNSALEAEON
                             giaVonSanPham[masp] = giavon;
                         }
                         
-                        // Tính tổng tiền ngay sau khi load xong
-                        CalculateTotal();
+                        // Đảm bảo DataGridView được refresh
+                        dgvChiTiet.DataSource = null;
+                        dgvChiTiet.DataSource = dtChiTiet;
                         
-                        // Format các cột tiền
-                        if (dgvChiTiet.Columns["DONGIABAN"] != null)
-                        {
-                            dgvChiTiet.Columns["DONGIABAN"].DefaultCellStyle.Format = "N0";
-                            dgvChiTiet.Columns["DONGIABAN"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                        }
-                        if (dgvChiTiet.Columns["GIAVON"] != null)
-                        {
-                            dgvChiTiet.Columns["GIAVON"].DefaultCellStyle.Format = "N0";
-                            dgvChiTiet.Columns["GIAVON"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                        }
-                        if (dgvChiTiet.Columns["THANHTIEN"] != null)
-                        {
-                            dgvChiTiet.Columns["THANHTIEN"].DefaultCellStyle.Format = "N0";
-                            dgvChiTiet.Columns["THANHTIEN"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                        }
-                        if (dgvChiTiet.Columns["SLTRA"] != null)
-                        {
-                            dgvChiTiet.Columns["SLTRA"].DefaultCellStyle.Format = "N0";
-                            dgvChiTiet.Columns["SLTRA"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                        }
-                        if (dgvChiTiet.Columns["SLNHAP"] != null)
-                        {
-                            dgvChiTiet.Columns["SLNHAP"].DefaultCellStyle.Format = "N0";
-                            dgvChiTiet.Columns["SLNHAP"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-                        }
+                        // Setup lại các cột sau khi fill dữ liệu
+                        SetupChiTietColumns();
+                        
+                        // Format các cột
+                        FormatChiTietColumns();
                         
                         // Tính tổng tiền ngay sau khi load xong
                         CalculateTotal();
                     }
                     else
                     {
-                        MessageBox.Show("Không tìm thấy thông tin bill trả hàng từ phiếu PTH: " + maPTH, 
+                        // Không tìm thấy bill trả sau khi đã thử cả 3 cách
+                        MessageBox.Show("Không tìm thấy thông tin bill trả hàng từ phiếu PTH: " + maPTH + 
+                            "\n\nĐã thử tìm theo:\n" +
+                            "1. DIENGIAI có chứa 'Bill trả: XXX'\n" +
+                            "2. SOCT có phải là mã bill (BT, BL, BH...)\n" +
+                            "3. BUTTOAN có NOIDUNG chứa thông tin bill\n\n" +
+                            "Vui lòng kiểm tra lại dữ liệu phiếu trả hàng.", 
                             "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         dtChiTiet.Clear();
+                        dgvChiTiet.DataSource = null;
+                        dgvChiTiet.DataSource = dtChiTiet;
+                        SetupChiTietColumns();
                     }
                 }
             }
@@ -635,13 +911,77 @@ namespace THNNSALEAEON
                         SqlCommand cmdChungTu = new SqlCommand(queryChungTu, conn, trans);
                         cmdChungTu.Parameters.AddWithValue("@MaCT", currentMaPN);
                         cmdChungTu.Parameters.AddWithValue("@NgayCT", dtpNgay.Value);
-                        // Lưu tổng tiền và số lượng vào SOCT để sau này lấy ra (format: TongTien|TongSoLuong)
-                        cmdChungTu.Parameters.AddWithValue("@SoCT", tongTien.ToString() + "|" + tongSoLuong.ToString());
-                        cmdChungTu.Parameters.AddWithValue("@DienGiai", "Nhập kho từ PTH: " + selectedMaPTH + " - Kho: " + cboKho.Text + " - " + txtGhiChu.Text);
+                        // Lưu mã hóa đơn bán hàng gốc (BH) vào SOCT
+                        cmdChungTu.Parameters.AddWithValue("@SoCT", string.IsNullOrEmpty(maBillGoc) ? "" : maBillGoc);
+                        string dienGiai = "Nhập kho từ PTH: " + selectedMaPTH + " - Kho: " + cboKho.Text + " - " + txtGhiChu.Text;
+                        cmdChungTu.Parameters.AddWithValue("@DienGiai", dienGiai);
                         cmdChungTu.ExecuteNonQuery();
 
-                        // Lưu thông tin nhập kho tạm thời (chưa ghi sổ)
-                        // Khi ghi sổ mới cập nhật TONHANG và tạo BUTTOAN
+                        // Tạo BUTTOAN tổng để lưu số lượng và tiền (chưa ghi sổ)
+                        // Khi ghi sổ sẽ xóa BUTTOAN tổng này và tạo BUTTOAN chi tiết cho từng sản phẩm
+                        string tkNo = cboTKNo.SelectedValue?.ToString() ?? "156";
+                        string tkCo = cboTKCo.SelectedValue?.ToString() ?? "632";
+                        
+                        // Tìm MATKCT từ TAIKHOANCT
+                        string queryMATKCT = @"SELECT TOP 1 MATKCT FROM TAIKHOANCT 
+                                              WHERE MATKC1 = @TKNo AND MATKC2 = @TKCo";
+                        SqlCommand cmdMATKCT = new SqlCommand(queryMATKCT, conn, trans);
+                        cmdMATKCT.Parameters.AddWithValue("@TKNo", tkNo);
+                        cmdMATKCT.Parameters.AddWithValue("@TKCo", tkCo);
+                        object matkctResult = cmdMATKCT.ExecuteScalar();
+                        
+                        string matkct;
+                        if (matkctResult == null)
+                        {
+                            // Fallback: lấy MATKCT đầu tiên
+                            string queryFallback = "SELECT TOP 1 MATKCT FROM TAIKHOANCT";
+                            SqlCommand cmdFallback = new SqlCommand(queryFallback, conn, trans);
+                            matkct = cmdFallback.ExecuteScalar()?.ToString() ?? "";
+                        }
+                        else
+                        {
+                            matkct = matkctResult.ToString();
+                        }
+                        
+                        // Xóa BUTTOAN chi tiết cũ nếu có (khi sửa)
+                        string queryDeleteBT = "DELETE FROM BUTTOAN WHERE MACT = @MaCT";
+                        SqlCommand cmdDeleteBT = new SqlCommand(queryDeleteBT, conn, trans);
+                        cmdDeleteBT.Parameters.AddWithValue("@MaCT", currentMaPN);
+                        cmdDeleteBT.ExecuteNonQuery();
+                        
+                        // Tạo BUTTOAN chi tiết cho từng sản phẩm (chưa ghi sổ)
+                        // Format NOIDUNG: "Nhập kho từ trả hàng - MASP:SP001 - Tên SP"
+                        if (!string.IsNullOrEmpty(matkct))
+                        {
+                            foreach (DataGridViewRow row in dgvChiTiet.Rows)
+                            {
+                                if (row.Cells["SLNHAP"].Value == null || 
+                                    Convert.ToDecimal(row.Cells["SLNHAP"].Value) <= 0)
+                                    continue;
+                                
+                                string masp = row.Cells["MASP"].Value.ToString();
+                                string tensp = row.Cells["TENSP"].Value.ToString();
+                                decimal slNhap = Convert.ToDecimal(row.Cells["SLNHAP"].Value);
+                                decimal giaVon = Convert.ToDecimal(row.Cells["GIAVON"].Value);
+                                decimal thanhTien = slNhap * giaVon;
+                                
+                                string maButToan = GenerateNewMaBT(conn, trans);
+                                string queryButToan = @"INSERT INTO BUTTOAN 
+                                    (MABT, MACT, MATKCT, NOIDUNG, TKNO01, TKCO01, SOTIEN, SOLUONG)
+                                    VALUES (@MaBT, @MaCT, @MATKCT, @NoiDung, @TKNo, @TKCo, @SoTien, @SoLuong)";
+                                
+                                SqlCommand cmdButToan = new SqlCommand(queryButToan, conn, trans);
+                                cmdButToan.Parameters.AddWithValue("@MaBT", maButToan);
+                                cmdButToan.Parameters.AddWithValue("@MaCT", currentMaPN);
+                                cmdButToan.Parameters.AddWithValue("@MATKCT", matkct);
+                                cmdButToan.Parameters.AddWithValue("@NoiDung", $"Nhập kho từ trả hàng - MASP:{masp} - {tensp}");
+                                cmdButToan.Parameters.AddWithValue("@TKNo", tkNo);
+                                cmdButToan.Parameters.AddWithValue("@TKCo", tkCo);
+                                cmdButToan.Parameters.AddWithValue("@SoTien", thanhTien);
+                                cmdButToan.Parameters.AddWithValue("@SoLuong", slNhap);
+                                cmdButToan.ExecuteNonQuery();
+                            }
+                        }
 
                         trans.Commit();
                         MessageBox.Show(isEditMode ? "Cập nhật phiếu nhập kho thành công!" : "Lưu phiếu nhập kho thành công!");
@@ -706,11 +1046,11 @@ namespace THNNSALEAEON
                         decimal tongTien = decimal.Parse(txtTongTien.Text.Replace(",", ""));
                         string maKho = cboKho.SelectedValue?.ToString();
                         
+                        // BUTTOAN chi tiết đã được tạo khi lưu, chỉ cần cập nhật tồn kho
                         // BUTTOAN cho PTH đã được tạo trong FrPhieuTraHang_Template.cs khi lưu
                         // Không cần tạo lại ở đây
                         
-                        // TẠO BUTTOAN CHO PHIẾU NHẬP KHO (PN) VÀ CẬP NHẬT TỒN KHO
-                        // BUTTOAN: Nợ 156/155 (Hàng hóa) / Có 632 (Giá vốn hàng bán) - Nhập kho giá vốn
+                        // CẬP NHẬT TỒN KHO cho từng sản phẩm
                         int stt = 0;
                         foreach (DataGridViewRow row in dgvChiTiet.Rows)
                         {
@@ -723,31 +1063,6 @@ namespace THNNSALEAEON
                             string tensp = row.Cells["TENSP"].Value.ToString();
                             decimal slNhap = Convert.ToDecimal(row.Cells["SLNHAP"].Value);
                             decimal giaVon = Convert.ToDecimal(row.Cells["GIAVON"].Value);
-                            decimal thanhTien = slNhap * giaVon;
-                            
-                            string maButToan = GenerateNewMaBT(conn, trans);
-                            
-                            // Sử dụng lại tkNo và tkCo đã khai báo ở trên (hoặc lấy từ combobox nếu chưa có)
-                            if (string.IsNullOrEmpty(tkNo)) tkNo = cboTKNo.SelectedValue?.ToString() ?? "156";
-                            if (string.IsNullOrEmpty(tkCo)) tkCo = cboTKCo.SelectedValue?.ToString() ?? "632";
-                            
-                            // BUTTOAN nhập kho: Nợ 156/155 (Hàng hóa), Có 632 (Giá vốn hàng bán)
-                            string queryButToan = @"INSERT INTO BUTTOAN 
-                                (MABT, MACT, MATKCT, NOIDUNG, TKNO01, TKCO01, SOTIEN, SOLUONG)
-                                VALUES (@MaBT, @MaCT, @MATKCT, @NoiDung, @TKNo, @TKCo, @SoTien, @SoLuong)";
-                            
-                            SqlCommand cmdButToan = new SqlCommand(queryButToan, conn, trans);
-                            cmdButToan.Parameters.AddWithValue("@MaBT", maButToan);
-                            cmdButToan.Parameters.AddWithValue("@MaCT", currentMaPN);
-                            cmdButToan.Parameters.AddWithValue("@MATKCT", matkct);
-                            cmdButToan.Parameters.AddWithValue("@NoiDung", 
-                                $"Nhập kho từ trả hàng - {tensp}");
-                            cmdButToan.Parameters.AddWithValue("@TKNo", tkNo); // 156 hoặc 155 - Hàng hóa
-                            cmdButToan.Parameters.AddWithValue("@TKCo", tkCo); // 632 - Giá vốn hàng bán
-                            cmdButToan.Parameters.AddWithValue("@SoTien", thanhTien);
-                            cmdButToan.Parameters.AddWithValue("@SoLuong", slNhap);
-                            cmdButToan.ExecuteNonQuery();
-                            
                             // Cập nhật Tồn hàng (bảng TONHANG với SLTON là CHAR)
                             string queryCheckTon = "SELECT SLTON FROM TONHANG WHERE MAKHO = @MaKho AND MASP = @MaSP";
                             SqlCommand cmdCheckTon = new SqlCommand(queryCheckTon, conn, trans);
@@ -813,25 +1128,13 @@ namespace THNNSALEAEON
                     conn.Open();
                     string query = @"SELECT CT.MACT AS MAPN, 
                                     CT.NGAYCT AS NGAYNHAP, 
-                                    CT.MACT AS SOCT,
-                                    CASE 
-                                        WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT AND BT.TKNO01 = '156')
-                                        THEN ISNULL((SELECT SUM(ABS(BT.SOTIEN)) FROM BUTTOAN BT WHERE BT.MACT = CT.MACT AND BT.TKNO01 = '156'), 0)
-                                        ELSE CASE WHEN CHARINDEX('|', CT.SOCT) > 0 
-                                                  THEN CAST(SUBSTRING(CT.SOCT, 1, CHARINDEX('|', CT.SOCT) - 1) AS FLOAT) 
-                                                  ELSE 0 END
-                                    END AS TONGTIEN,
-                                    CASE 
-                                        WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT AND BT.TKNO01 = '156')
-                                        THEN ISNULL((SELECT SUM(ABS(BT.SOLUONG)) FROM BUTTOAN BT WHERE BT.MACT = CT.MACT AND BT.TKNO01 = '156'), 0)
-                                        ELSE CASE WHEN CHARINDEX('|', CT.SOCT) > 0 
-                                                  THEN CAST(SUBSTRING(CT.SOCT, CHARINDEX('|', CT.SOCT) + 1, LEN(CT.SOCT)) AS FLOAT) 
-                                                  ELSE 0 END
-                                    END AS SOLUONGNHAP,
+                                    CT.SOCT,
+                                    ISNULL((SELECT SUM(ABS(BT.SOTIEN)) FROM BUTTOAN BT WHERE BT.MACT = CT.MACT), 0) AS TONGTIEN,
+                                    ISNULL((SELECT SUM(ABS(BT.SOLUONG)) FROM BUTTOAN BT WHERE BT.MACT = CT.MACT), 0) AS SOLUONGNHAP,
                                     CT.DIENGIAI,
-                                    CASE WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT AND BT.TKNO01 = '156') 
-                                         THEN N'Đã ghi sổ - Đã nhập kho' 
-                                         ELSE N'Chưa ghi sổ' END AS TRANGTHAI
+                                    CASE WHEN EXISTS(SELECT 1 FROM BUTTOAN BT WHERE BT.MACT = CT.MACT) 
+                                         THEN N'Đã lưu - Chưa ghi sổ' 
+                                         ELSE N'Chưa lưu' END AS TRANGTHAI
                                     FROM CHUNGTU CT
                                     WHERE CT.MALOAICT = 'PN'
                                     ORDER BY CT.NGAYCT DESC";
@@ -900,6 +1203,9 @@ namespace THNNSALEAEON
                             txtMaPN.Text = reader["MACT"].ToString();
                             dtpNgay.Value = Convert.ToDateTime(reader["NGAYCT"]);
                             
+                            // Load SOCT (mã hóa đơn bán hàng gốc)
+                            string soCT = reader["SOCT"]?.ToString() ?? "";
+                            
                             string dienGiai = reader["DIENGIAI"].ToString();
                             if (dienGiai.Contains("PTH: "))
                             {
@@ -922,15 +1228,44 @@ namespace THNNSALEAEON
                             }
                             
                             isPosted = Convert.ToBoolean(reader["DAGHISO"]);
+                            
+                            // Extract kho từ DIENGIAI (format: "Nhập kho từ PTH: ... - Kho: ... - ...")
+                            if (dienGiai.Contains("Kho: "))
+                            {
+                                int khoStart = dienGiai.IndexOf("Kho: ") + 5;
+                                int khoEnd = dienGiai.IndexOf(" - ", khoStart);
+                                if (khoEnd > khoStart)
+                                {
+                                    string tenKho = dienGiai.Substring(khoStart, khoEnd - khoStart).Trim();
+                                    // Tìm mã kho từ tên kho
+                                    for (int i = 0; i < cboKho.Items.Count; i++)
+                                    {
+                                        DataRowView row = cboKho.Items[i] as DataRowView;
+                                        if (row != null && row["TENKHO"].ToString().Contains(tenKho))
+                                        {
+                                            cboKho.SelectedIndex = i;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            // Load lại chi tiết để lấy maBillGoc và số lượng nhập đã lưu
+                            if (!string.IsNullOrEmpty(selectedMaPTH))
+                            {
+                                LoadChiTietPhieuTra(selectedMaPTH);
+                                // Load số lượng nhập từ BUTTOAN nếu đã lưu
+                                LoadSoLuongNhapTuButToan(currentMaPN, conn);
+                                CalculateTotal();
+                            }
+                            else
+                            {
+                                // Nếu không có selectedMaPTH, thử load trực tiếp từ BUTTOAN
+                                LoadChiTietTuButToan(currentMaPN, conn);
+                                CalculateTotal();
+                            }
                         }
                         reader.Close();
-                        
-                        // Load chi tiết phiếu trả hàng nếu có
-                        if (!string.IsNullOrEmpty(selectedMaPTH))
-                        {
-                            LoadChiTietPhieuTra(selectedMaPTH);
-                            CalculateTotal();
-                        }
                     }
                     
                     SetFormState(FormState.Saved);
@@ -961,6 +1296,7 @@ namespace THNNSALEAEON
                 case FormState.Edit:
                     grpTimKiem.Enabled = true;
                     grpThongTin.Enabled = true;
+                    dgvChiTiet.ReadOnly = false; // Cho phép sửa
                     btnThem.Enabled = false;
                     btnLuu.Enabled = true;
                     btnSua.Enabled = false;
@@ -971,13 +1307,15 @@ namespace THNNSALEAEON
                     
                 case FormState.Saved:
                     grpTimKiem.Enabled = true;
-                    grpThongTin.Enabled = false;
+                    grpThongTin.Enabled = true; // Cho phép xem chi tiết
                     btnThem.Enabled = true;
                     btnLuu.Enabled = false;
                     btnSua.Enabled = true;
                     btnXoa.Enabled = true;
                     btnGhiSo.Enabled = !isPosted;
                     btnHuy.Enabled = false;
+                    // Disable các control nhập liệu nhưng vẫn cho phép xem
+                    dgvChiTiet.ReadOnly = true; // Chỉ cho xem, không cho sửa
                     break;
             }
         }
@@ -991,6 +1329,7 @@ namespace THNNSALEAEON
             dtChiTiet.Clear();
             giaVonSanPham.Clear();
             selectedMaPTH = "";
+            maBillGoc = "";
             txtMaPhieuTraChon.Clear();
             txtMaBill.Clear();
             isPosted = false;
@@ -1185,6 +1524,156 @@ namespace THNNSALEAEON
             catch
             {
                 return "BT" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            }
+        }
+
+        private void LoadChiTietTuButToan(string maPN, SqlConnection conn)
+        {
+            try
+            {
+                // Load toàn bộ chi tiết từ BUTTOAN
+                // Format NOIDUNG: "Nhập kho từ trả hàng - MASP:SP001 - Tên SP"
+                string query = @"SELECT BT.NOIDUNG, BT.SOLUONG, BT.SOTIEN
+                                FROM BUTTOAN BT
+                                WHERE BT.MACT = @MaCT 
+                                AND BT.NOIDUNG LIKE 'Nhập kho từ trả hàng - MASP:%'";
+                
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@MaCT", maPN);
+                SqlDataReader reader = cmd.ExecuteReader();
+                
+                dtChiTiet.Clear();
+                
+                while (reader.Read())
+                {
+                    string noiDung = reader["NOIDUNG"].ToString();
+                    decimal slNhap = Convert.ToDecimal(reader["SOLUONG"]);
+                    decimal soTien = Convert.ToDecimal(reader["SOTIEN"]);
+                    
+                    // Parse MASP từ NOIDUNG: "Nhập kho từ trả hàng - MASP:SP001 - Tên SP"
+                    string masp = "";
+                    if (noiDung.Contains("MASP:"))
+                    {
+                        int start = noiDung.IndexOf("MASP:") + 5;
+                        int end = noiDung.IndexOf(" - ", start);
+                        if (end > start)
+                        {
+                            masp = noiDung.Substring(start, end - start).Trim();
+                        }
+                    }
+                    
+                    if (string.IsNullOrEmpty(masp)) continue;
+                    
+                    // Lấy thông tin sản phẩm từ SANPHAM
+                    string querySP = "SELECT TENSP, DVTINH, DONGIABAN, DONGIAVON FROM SANPHAM WHERE MASP = @MASP";
+                    SqlCommand cmdSP = new SqlCommand(querySP, conn);
+                    cmdSP.Parameters.AddWithValue("@MASP", masp);
+                    SqlDataReader readerSP = cmdSP.ExecuteReader();
+                    
+                    if (readerSP.Read())
+                    {
+                        string tenSP = readerSP["TENSP"].ToString();
+                        string dvt = readerSP["DVTINH"].ToString();
+                        decimal dongiaBan = Convert.ToDecimal(readerSP["DONGIABAN"]);
+                        decimal giaVon = soTien / slNhap;
+                        
+                        // Parse tên SP từ NOIDUNG (sau dấu " - " cuối cùng)
+                        int lastDash = noiDung.LastIndexOf(" - ");
+                        if (lastDash > 0)
+                        {
+                            tenSP = noiDung.Substring(lastDash + 3).Trim();
+                        }
+                        
+                        DataRow newRow = dtChiTiet.NewRow();
+                        newRow["MASP"] = masp;
+                        newRow["TENSP"] = tenSP;
+                        newRow["DVT"] = dvt;
+                        newRow["SLTRA"] = slNhap; // Số lượng trả = số lượng nhập (tạm thời)
+                        newRow["SLNHAP"] = slNhap;
+                        newRow["DONGIABAN"] = dongiaBan;
+                        newRow["GIAVON"] = giaVon;
+                        newRow["THANHTIEN"] = soTien;
+                        dtChiTiet.Rows.Add(newRow);
+                        
+                        giaVonSanPham[masp] = giaVon;
+                    }
+                    readerSP.Close();
+                }
+                reader.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi load chi tiết từ BUTTOAN: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadSoLuongNhapTuButToan(string maPN, SqlConnection conn)
+        {
+            try
+            {
+                // Load số lượng nhập và giá vốn từ BUTTOAN
+                // Format NOIDUNG: "Nhập kho từ trả hàng - MASP:SP001 - Tên SP"
+                string query = @"SELECT NOIDUNG, SOLUONG, SOTIEN 
+                                FROM BUTTOAN 
+                                WHERE MACT = @MaCT 
+                                AND NOIDUNG LIKE 'Nhập kho từ trả hàng - MASP:%'";
+                
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@MaCT", maPN);
+                SqlDataReader reader = cmd.ExecuteReader();
+                
+                Dictionary<string, decimal> slNhapTuBT = new Dictionary<string, decimal>();
+                Dictionary<string, decimal> giaVonTuBT = new Dictionary<string, decimal>();
+                
+                while (reader.Read())
+                {
+                    string noiDung = reader["NOIDUNG"].ToString();
+                    decimal slNhap = Convert.ToDecimal(reader["SOLUONG"]);
+                    decimal soTien = Convert.ToDecimal(reader["SOTIEN"]);
+                    
+                    // Parse MASP từ NOIDUNG: "Nhập kho từ trả hàng - MASP:SP001 - Tên SP"
+                    if (noiDung.Contains("MASP:"))
+                    {
+                        int start = noiDung.IndexOf("MASP:") + 5;
+                        int end = noiDung.IndexOf(" - ", start);
+                        if (end > start)
+                        {
+                            string masp = noiDung.Substring(start, end - start).Trim();
+                            slNhapTuBT[masp] = slNhap;
+                            // Tính giá vốn = SOTIEN / SOLUONG
+                            if (slNhap > 0)
+                            {
+                                giaVonTuBT[masp] = soTien / slNhap;
+                            }
+                        }
+                    }
+                }
+                reader.Close();
+                
+                // Cập nhật số lượng nhập và giá vốn vào dtChiTiet
+                foreach (DataRow row in dtChiTiet.Rows)
+                {
+                    string masp = row["MASP"].ToString();
+                    if (slNhapTuBT.ContainsKey(masp))
+                    {
+                        row["SLNHAP"] = slNhapTuBT[masp];
+                        if (giaVonTuBT.ContainsKey(masp))
+                        {
+                            row["GIAVON"] = giaVonTuBT[masp];
+                            // Cập nhật lại giá vốn vào dictionary
+                            giaVonSanPham[masp] = giaVonTuBT[masp];
+                        }
+                        // Tính lại thành tiền
+                        decimal slNhap = slNhapTuBT[masp];
+                        decimal giaVon = giaVonTuBT.ContainsKey(masp) ? giaVonTuBT[masp] : Convert.ToDecimal(row["GIAVON"]);
+                        row["THANHTIEN"] = slNhap * giaVon;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Nếu lỗi, không làm gì, giữ nguyên số lượng từ phiếu trả hàng
+                System.Diagnostics.Debug.WriteLine("Lỗi load số lượng từ BUTTOAN: " + ex.Message);
             }
         }
 

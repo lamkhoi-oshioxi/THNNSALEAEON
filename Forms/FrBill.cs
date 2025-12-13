@@ -771,7 +771,7 @@ namespace THNNSALEAEON
                         cmdBT.Parameters.AddWithValue("@MaCT", maCT);
                         cmdBT.Parameters.AddWithValue("@MaTKCT", maTKCT);
                         cmdBT.Parameters.AddWithValue("@NoiDung", "Hóa đơn bán hàng - " + currentMaSoBill);
-                        cmdBT.Parameters.AddWithValue("@TKNo", "13"); // Phải thu khách hàng
+                        cmdBT.Parameters.AddWithValue("@TKNo", "131"); // Phải thu khách hàng
                         cmdBT.Parameters.AddWithValue("@TKCo", "5111"); // Doanh thu bán hàng
                         cmdBT.Parameters.AddWithValue("@SoLuong", tongSoLuong);
                         cmdBT.Parameters.AddWithValue("@SoTien", tongTruocVAT);
